@@ -1,8 +1,9 @@
 import {CITIES} from '../src/cities.js';
 import {VILLAGES} from '../src/villages.js';
 import {validateMap} from '../src/map-system.js';
+import {equipmentSpec} from '../src/industry-system.js';
 import {PLAYER, FOREIGN_KINGDOMS, loadLedger} from '../src/diplomatic-ledger.js';
-import {DRAFT_KEY, V3_DRAFT_KEY, PREVIOUS_DRAFT_KEY, LEGACY_DRAFT_KEY, newCampaignDraft, campaignGift, campaignMission, previewCampaignGift, campaignDraftFromLedger, saveCampaignDraft, loadCampaignDraft} from '../src/campaign-state.js';
+import {DRAFT_KEY, V4_DRAFT_KEY, V3_DRAFT_KEY, PREVIOUS_DRAFT_KEY, LEGACY_DRAFT_KEY, newCampaignDraft, campaignGift, campaignMission, campaignWorkshopPlan, previewCampaignGift, campaignDraftFromLedger, saveCampaignDraft, loadCampaignDraft, restoreCampaignDraft} from '../src/campaign-state.js';
 
 const overlay=document.querySelector('#overlay'), title=document.querySelector('#panel-title'), content=document.querySelector('#panel-content');
 const scene=document.querySelector('#scene'), close=document.querySelector('#close');
@@ -21,8 +22,9 @@ function button(label,fn){const b=e('button',label);b.type='button';b.addEventLi
 function ledgerControls(){
  addNotice('Draft state parsial Januari 1500, bukan kampanye atau save game lengkap. Turn, ekonomi bulanan, surat, perang dan kondisi menang/kalah belum aktif. Catatan lama dapat dimuat tanpa dihapus.');
  const actions=e('div',undefined,'map-actions');
- actions.append(button('Mulai catatan baru',()=>{try{if((campaign || localStorage.getItem(DRAFT_KEY)!==null || localStorage.getItem(V3_DRAFT_KEY)!==null || localStorage.getItem(PREVIOUS_DRAFT_KEY)!==null || localStorage.getItem(LEGACY_DRAFT_KEY)!==null) && !confirm('Mulai ulang draft tersimpan? Catatan lama tidak dihapus.'))return;const next=newCampaignDraft();saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal menyimpan: '+err.message;}}));
+ actions.append(button('Mulai catatan baru',()=>{try{if((campaign || localStorage.getItem(DRAFT_KEY)!==null || localStorage.getItem(V4_DRAFT_KEY)!==null || localStorage.getItem(V3_DRAFT_KEY)!==null || localStorage.getItem(PREVIOUS_DRAFT_KEY)!==null || localStorage.getItem(LEGACY_DRAFT_KEY)!==null) && !confirm('Mulai ulang draft tersimpan? Catatan lama tidak dihapus.'))return;const next=newCampaignDraft();saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal menyimpan: '+err.message;}}));
  actions.append(button('Muat catatan tersimpan',()=>{try{let next=loadCampaignDraft(localStorage);if(!next){const old=loadLedger(localStorage);if(!old)throw Error('belum ada catatan');next=campaignDraftFromLedger(old);saveCampaignDraft(localStorage,next);}campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal memuat: '+err.message;}}));
+ actions.append(button('Pulihkan cadangan',()=>{try{if(!confirm('Pulihkan cadangan terakhir yang valid? Perubahan setelah cadangan akan hilang.'))return;const next=restoreCampaignDraft(localStorage);campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal memulihkan: '+err.message;}}));
  content.append(actions);const message=e('p','', 'notice');message.setAttribute('role','status');content.append(message);
  return message;
 }
@@ -67,13 +69,31 @@ function show(panel){
  if(panel==='governance') showBook();
  if(panel==='military') showMap();
  if(panel==='law'){addNotice('Sistem hukum, kebijakan, dekret, dan pengadilan belum terintegrasi. Tidak ada keputusan yang dapat diambil dalam versi ini.');if(campaign)content.append(e('p',`Supremasi Hukum: ${campaign.points.law??'belum tersedia'}`));}
- if(panel==='finance'){addNotice('Perdagangan dan anggaran belum terintegrasi. Kas berikut hanya catatan diplomasi parsial, bukan state kampanye.');if(campaign)content.append(e('p',`Kas Singasari: ${money(campaign.diplomacy.kingdoms[PLAYER].coinsMilli)} koin`));else content.append(e('p','Mulai atau muat catatan pada panel Merpati.'));}
+ if(panel==='finance'){addNotice('Perdagangan dan anggaran belum terintegrasi. Kas berikut hanya catatan diplomasi parsial, bukan state kampanye.');if(campaign){content.append(e('p',`Kas Singasari: ${money(campaign.diplomacy.kingdoms[PLAYER].coinsMilli)} koin`));const plan=campaign.workshopPlans[5];if(plan)content.append(e('p',`Pilihan bengkel Malang: ${plan.category} T${plan.itemTier} (belum diproduksi).`));}else content.append(e('p','Mulai atau muat catatan pada panel Merpati.'));}
  if(panel==='correspondence')showDiplomacy();
  overlay.hidden=false;close.focus();
 }
 function table(headers,rows){const wrap=e('div',undefined,'table-wrap'),t=e('table'),head=e('thead'),tr=e('tr');for(const h of headers)tr.append(e('th',h));head.append(tr);t.append(head);const body=e('tbody');for(const row of rows){const line=e('tr');for(const c of row)line.append(e('td',String(c)));body.append(line);}t.append(body);wrap.append(t);return wrap;}
+function showWorkshop(){
+ const city=campaign.cities.find(c=>c.id===5);
+ if(!city || city.kingdom!=='Singasari' || city.profile.industry!=='Bengkel Senjata T1')return;
+ content.append(e('h2','Pilihan bengkel Malang'));
+ content.append(e('p','Satu kategori dan satu tingkat barang untuk bengkel T1. Pilihan tersimpan, tetapi produksi dan pengurangan bahan belum diproses karena fase turn belum aktif.'));
+ const form=e('form');form.id='workshop-form';
+ const categoryLabel=e('label','Kategori '),category=e('select');category.name='category';
+ for(const [id,text] of [['senjata','Senjata'],['zirah','Zirah']]){const o=e('option',text);o.value=id;category.append(o);}categoryLabel.append(category);
+ const tierLabel=e('label','Tingkat barang '),tier=e('select');tier.name='tier';for(let n=1;n<=3;n++){const o=e('option','T'+n);o.value=String(n);tier.append(o);}tierLabel.append(tier);
+ const saved=campaign.workshopPlans[5];if(saved){category.value=saved.category;tier.value=String(saved.itemTier);}
+ const preview=e('p');preview.id='workshop-preview';preview.setAttribute('aria-live','polite');
+ const status=e('p');status.id='workshop-status';status.setAttribute('role','status');
+ const update=()=>{const spec=equipmentSpec({category:category.value,itemTier:Number(tier.value),workshopTier:1});preview.textContent=`Kapasitas maksimum ${spec.capacity} unit/turn; tiap unit: ${spec.recipe.iron} Besi${spec.recipe.coal?` + ${spec.recipe.coal} Batu bara`:''}. Produksi aktual tergantung stok dan biaya operasional.`;};
+ category.addEventListener('change',update);tier.addEventListener('change',update);update();
+ const submit=e('button','Simpan pilihan bengkel');submit.type='submit';form.append(categoryLabel,tierLabel,preview,submit,status);content.append(form);
+ form.addEventListener('submit',ev=>{ev.preventDefault();try{const next=campaignWorkshopPlan(campaign,5,category.value,Number(tier.value));saveCampaignDraft(localStorage,next);campaign=next;status.textContent=`Pilihan tersimpan: ${category.value} T${tier.value}. Belum diproduksi.`;}catch(err){status.textContent='Pilihan tidak disimpan: '+err.message;}});
+}
 function showBook(){
  addNotice('Data bersumber dari dokumen; draft parsial belum merupakan kampanye yang dapat dimainkan. Opinion kota dan keluarga ditampilkan setelah draft dimulai atau dimuat.');
+ if(campaign)showWorkshop();
  content.append(e('h2','25 kota kanonis'),table(['ID','Kota','Kerajaan','Status','NPD','Opinion','Profil pemimpin sumber','Bangunan umum','Produksi khusus','Industri'],(campaign?.cities??CITIES).map(c=>[c.id,c.name,c.kingdom,c.status,c.npd,c.opinion??'—',campaign?.characters.find(p=>p.sourceRole==='kota' && p.sourceLocationId===c.id && !p.retiredCity)?.name??'—',c.profile?.buildings.join(', ')??'—',c.profile?.production??'—',c.profile?.industry??'—'])));
  content.append(e('h2','22 desa kanonis'),table(['ID','Desa','Kota induk','Pajak dasar','Kepala menurut sumber'],(campaign?.villages??VILLAGES).map(v=>[v.id,v.name,(campaign?.cities??CITIES).find(c=>c.id===v.parentCityId)?.name??'—',v.baseTax,campaign?.characters.find(p=>p.id===v.headId)?.name??'—'])));
  if(campaign && campaign.diplomacy.mission)content.append(e('p',`Diplomat Ki Wira Candra bertugas di ${campaign.diplomacy.mission.target}.`));
