@@ -112,7 +112,8 @@ assets/map/desa.png,346526,e34aaeaf2093ea27353eb9ab5005db6d8b898aafccec478af422a
 assets/map/ibu kota.png,441463,924cd916d0f2849528a129b47af74decd7d92d03d7a2dd51e7079b204d23a0bb,PNG,744,667,RGBA,0,255,
 assets/map/kota pesisir.png,331278,f46a3f986ddb899a5b073a5b269974bd65b353628e3bcf0488536d21ffee4736,PNG,810,666,RGBA,0,255,
 assets/map/kota.png,412568,b4a7628ef6e6cb9883b9c46e02b22664fca82b5d77b2ca5a681f7ddde4b8d259,PNG,790,666,RGBA,0,255,
-assets/map/map.svg,20908,29e5102d6a67ce25ec162d6311f70f3e4184fedc355984060c4efe54fb62bffc,SVG,,,,,,viewBox=0 0 1920 1080; ID=9
+assets/map/peta_47_wilayah.svg,806339,f3e79950e603ae0f9de13eb6f3db456a255cb06f0e42b18ff59191a61978aea3,SVG,,,,,,viewBox=0 0 1920 1080; 47 region ID
+assets/map/wilayah_47.json,13580,9cb77895fbcea9e927b3f8f1ddc455ad7abd7434255ddfbec8041f614f10c259,JSON,,,,,,47 wilayah dan daftar tetangga darat
 assets/military/1797179930920.png,5329803,04ac10ce689fdec4e25b1015363a267fb36a58186869c7f3c42eac78bf84d5a7,PNG,2304,1728,RGBA,0,255,
 assets/military/Senjata T3.png,198554,cd37682ca4439075227c1c5a4d6b3e16090ac1842a403eee45dac3ccf0953428,PNG,828,580,RGBA,255,255,
 assets/military/Zirah T1.png,196297,77e70ec6cb97b2ae2b87a3375be462b9b97cc78d8778700ba39b414f95cbeedf,PNG,732,664,RGBA,255,255,
