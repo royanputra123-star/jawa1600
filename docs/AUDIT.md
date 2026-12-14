@@ -1,5 +1,7 @@
 # Audit awal dan pekerjaan tersisa
 
+> Arsip audit sebelumnya. Untuk status terbaru, termasuk APK pengembangan dan modul yang telah ditambahkan, lihat [STATUS-PENGEMBANGAN.md](STATUS-PENGEMBANGAN.md). Beberapa pernyataan status di bawah bersifat historis.
+
 ## Sumber
 
 PDF kiriman terdiri atas 141 halaman fisik, termasuk 125 halaman naskah lama dan revisi tersisip. Seluruh halaman berhasil diekstrak sebagai teks; ini **bukan** berarti seluruh tabel/aturan sudah selesai ditranskripsi atau diverifikasi. Dokumen asli disimpan sebagai `konsep-kerajaan-jawa.pdf`, SHA-256 `465acdcd0f1397e3253435976410a6990427f394f69db370c80bc0b4ad47c84b`.

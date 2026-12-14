@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self'; object-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'">
+  <title>Jawa 1600 — Pengembangan</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <div><strong>JAWA 1600</strong><span>ARSIP PENGEMBANGAN · KAMPANYE BELUM TERSEDIA</span></div>
+  <div class="hud" aria-label="Status kerajaan">Kas — &nbsp; Legitimasi — &nbsp; Hukum — &nbsp; Diplomasi — &nbsp; Turn —</div>
+</header>
+<main>
+  <object id="scene" type="image/svg+xml" data="../assets/main game view/main-game-view-final-layout.svg" aria-label="Ruang kerja raja"></object>
+  <p id="scene-warning" hidden>Gambar ruang kerja tidak dapat dimuat. Gunakan tombol navigasi di bawah.</p>
+  <nav aria-label="Objek meja">
+    <button data-panel="governance">Buku</button><button data-panel="law">Palu</button><button data-panel="military">Peta</button><button data-panel="finance">Kantong emas</button><button data-panel="correspondence">Merpati</button>
+  </nav>
+</main>
+<section id="overlay" hidden aria-label="Panel kerajaan" role="dialog" aria-modal="true">
+  <div class="panel">
+    <div class="panel-head"><h1 id="panel-title"></h1><button id="close" aria-label="Tutup panel">Tutup ✕</button></div>
+    <div id="panel-content"></div>
+  </div>
+</section>
+<template id="map-template">
+  <p>Identitas, kepemilikan dan jalur laut belum dipetakan. Pilih wilayah untuk melihat ID dan tetangga darat; belum dapat digunakan untuk operasi militer.</p>
+  <div class="map-actions"><button id="zoom-in">Perbesar +</button><button id="zoom-out">Perkecil −</button><button id="zoom-reset">Atur ulang</button></div>
+  <div class="map-window"><object id="map" type="image/svg+xml" data="../assets/map/peta_47_wilayah.svg" aria-label="Peta 47 wilayah"></object></div>
+  <p id="region-info" aria-live="polite">Pilih salah satu wilayah pada peta.</p>
+</template>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

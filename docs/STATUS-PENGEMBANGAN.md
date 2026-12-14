@@ -1,0 +1,43 @@
+# Audit dan status pengembangan
+
+## Audit lanjutan
+
+Branch `arena/aefe77c0-jawa1600` berakhir pada commit `6b50abac`; pekerjaan itu sudah digabung ke basis sesi ini (`66b29f6`). Aset peta dan 14 test lama dipertahankan. Semua modul lama masih primitif mandiri, bukan kampanye yang terhubung; workflow lama menguji modul dan geometri, bukan APK.
+
+Pemeriksaan sumber pemetaan mencakup seluruh file terlacak, JSON dan layer/metadata SVG, kode, inventaris, dokumen dan teks semua 141 halaman PDF. Tidak ditemukan hubungan ID `region-01`–`region-47` dengan nama/ID wilayah kanonis. JSON berisi ID, jenis, pulau, titik pusat, pantai, satu penanda ibu kota dan tetangga; bukan nama, pemilik atau jalur laut. Tabel kota/desa PDF menyediakan nama, kepemilikan awal kota dan induk desa, tetapi tidak menghubungkannya ke ID poligon. Karena itu kedekatan/urutan tidak dipakai untuk mengarang hubungan.
+
+[`region-mapping-template.csv`](../region-mapping-template.csv) adalah tabel audit 47 ID. Kolom jenis mengikuti label aset, bukan bukti identitas kanonis; kolom nama, ID kanonis, kerajaan, pemilik, induk, ibu kota dan pelabuhan kosong. Diperlukan pemetaan ID kota/desa kanonis ke tiap poligon, wilayah mana dari tujuh ibu kota, dan konfirmasi pasangan wilayah pesisir yang diizinkan sebagai jalur laut. Data kerajaan/pemilik awal dan induk desa dapat diambil dari tabel kanonis setelah ID diketahui; perlu keputusan bila dimaksudkan berbeda dari tabel sumber. Sumber lama §20.2.2 (halaman fisik 110) juga mencantumkan empat kandidat rute laut antarkota: Surabaya–Tuban, Surabaya–Bangkalan, Denpasar–Banyuwangi, Semarang–Tegal. Kandidat tersebut belum menjadi edge peta: identitas poligon dan status pesisir/pelabuhan harus lolos revisi h.109 terlebih dahulu.
+
+## Selesai dan diuji pada tingkat modul
+
+- Validasi peta dan geometri; 47 poligon dan 90 edge darat sesuai audit sebelumnya.
+- Kalender, data dasar 25 kota dan 22 desa, fungsi murni pajak, opinion, risiko pemberontakan, transfer dan probabilitas diplomasi.
+- Wadah penyimpanan terversi, undian deterministik, satu langkah pergerakan; kini juga kerangka sepuluh fase dengan penghentian event, validasi wilayah sebagian, rumus perlengkapan dan bengkel, aktivasi tahunan Barat dan WB-01–04 secara parsial, serta hadiah dan usulan aliansi dengan validasi prasyarat dan relasi terarah.
+- Unit dan integration test terbatas termasuk event cadangan + save di tengah turn; loop 1.212 turn menggunakan handler/data uji, **bukan simulasi kampanye nyata**.
+
+## Fondasi, bukan fitur game lengkap
+
+- Kerangka turn memerlukan handler nyata seluruh fase; kemenangan pada test ditentukan handler uji, bukan suksesi/perang sebenarnya.
+- Validasi wilayah mengunci operasi pada data belum diverifikasi; tidak ada pemetaan kanonis atau jalur laut.
+- Produksi bengkel dan perhitungan ATK/DEF/damage belum terhubung ke inventaris, ekonomi, tentara, enam fase perang atau antarmuka.
+- UI Android dalam pengembangan hanya pembaca data dan peta; lima panel menunjukkan status jujur. Belum ada game loop, HUD permainan, save/load kampanye atau keputusan yang dapat dimainkan. Aset ruang kerja SVG asli digunakan tanpa penggantian.
+
+## Belum dibuat
+
+Skenario dan state lengkap; sebagian besar sistem ekonomi/pemerintahan, karakter/suksesi/aristokrat, diplomasi, perang, sebagian besar katalog event, sebagian besar ancaman Barat, integrasi peta, save kampanye, kontrol pemain, balancing, pengujian emulator dan release final. Workflow Android menghasilkan build *development* jika berhasil; artefaknya tidak menunjukkan bahwa game telah selesai.
+
+## Kekurangan/risiko
+
+- Daftar event dan karakter belum ditranskripsi lengkap, sehingga simulasi sebenarnya tidak dapat dimulai dengan aman.
+- Geometry audit memeriksa overlap dan segmen bersama, bukan membuktikan cakupan kontur sempurna.
+- Perhitungan perlengkapan menolak alokasi tier campuran yang melebihi kapasitas blok; sumber tidak menjelaskan prioritas pengalokasian otomatis.
+- Kunci release di workflow sementara/khusus pengujian, dibuat ulang setiap build; APK tidak dapat digunakan sebagai release produksi atau dijamin bisa memperbarui versi sebelumnya.
+- Android belum diuji di emulator/perangkat; pengujian build/artefak tidak menggantikan uji pemasangan, sentuhan, penyimpanan, atau offline.
+
+## Hasil build pengembangan
+
+- GitHub Actions run `49206249979` berhasil membangun debug dan release-uji, memeriksa file aset di APK dan memverifikasi tanda tangannya. Kedua APK adalah pembaca data parsial, **bukan game lengkap**. Artefak Actions memiliki masa simpan terbatas.
+- Browser Chromium pada run `49206550208` lulus pemeriksaan lima grup SVG/tombol, pemilihan wilayah dan zoom pada viewport portrait dan landscape. Ini bukan pengujian layar Android.
+- Percobaan emulator pada run `49206526303` berhenti pada pemeriksaan virtualisasi sebelum emulator atau APK dijalankan karena KVM tidak tersedia. APK belum diuji pada perangkat/emulator. Workflow sekarang melaporkan emulator dilewati apabila KVM tidak tersedia.
+
+- Build kode hingga commit `926eca1`: [run 49206859023](https://github.com/royanputra123-star/jawa1600/actions/runs/49206859023) berhasil membuat dan memverifikasi kedua APK pengembangan. Artefak `jawa1600-development-apks` dapat diunduh dari halaman run selama belum kedaluwarsa. Pada run itu emulator dilewati karena KVM tidak tersedia.
