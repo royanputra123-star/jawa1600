@@ -4,7 +4,7 @@ function checkParties(state, sender, target, turn) {
   if (!state || typeof sender!=='string' || typeof target!=='string' || !sender || !target || sender===target || !Number.isInteger(turn) || turn<1 || turn>1212 || !state.kingdoms || !Object.hasOwn(state.kingdoms,sender) || !Object.hasOwn(state.kingdoms,target) || !state.relations || !Object.hasOwn(state.relations,target) || !Object.hasOwn(state.relations[target],sender)) throw new Error('kerajaan atau hubungan tidak valid');
   for(const id of [sender,target]){
     const k=state.kingdoms[id];
-    if (!k || !Number.isSafeInteger(k.coinsMilli) || k.coinsMilli<0 || !Number.isFinite(k.diplomacy) || k.diplomacy<0 || k.diplomacy>100) throw new Error('kas atau diplomasi tidak valid');
+    if (!k || !Number.isSafeInteger(k.coinsMilli) || k.coinsMilli<0) throw new Error('kas tidak valid');
   }
   const rel=state.relations[target][sender];
   if (!Number.isFinite(rel) || rel<0 || rel>100) throw new Error('opinion hubungan tidak valid');
@@ -30,7 +30,7 @@ export function proposeAlliance(state,{sender,target,turn,roll}) {
   if (!Number.isFinite(roll) || roll<0 || roll>=1 || !state.lastAllianceRejection || typeof state.lastAllianceRejection!=='object') throw new Error('undian atau riwayat aliansi tidak valid');
   const war=pairExists(state.wars,sender,target), alliance=pairExists(state.alliances,sender,target);
   const opinion=state.relations[target][sender];
-  if (war || alliance || opinion<80 || state.kingdoms[sender].diplomacy<5) throw new Error('prasyarat aliansi tidak terpenuhi');
+  if (!Number.isFinite(state.kingdoms[sender].diplomacy) || state.kingdoms[sender].diplomacy<0 || state.kingdoms[sender].diplomacy>100 || war || alliance || opinion<80 || state.kingdoms[sender].diplomacy<5) throw new Error('prasyarat aliansi tidak terpenuhi');
   const last=state.lastAllianceRejection[target]?.[sender]??null;
   if (last!==null && (!Number.isInteger(last) || last<1 || last>turn)) throw new Error('riwayat penolakan tidak valid');
   if (last!==null && turn-last<=5) throw new Error('masa tunggu usulan belum selesai');
