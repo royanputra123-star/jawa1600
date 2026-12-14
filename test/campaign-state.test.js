@@ -43,9 +43,9 @@ test('pratinjau memakai aturan hadiah yang sama tanpa mengubah state',()=>{
  const next=campaignGift(s,'Kadiri',40000);assert.equal(previewCampaignGift(next,'Kadiri',40000).bonus,0);assert.throws(()=>previewCampaignGift(s,'Kadiri',999999));
 });
 test('draft versi satu dimigrasikan dengan aman dan yang lama dipertahankan',()=>{
- const db=store(),old=campaignGift(newCampaignDraft(),'Kadiri',40000);old.version=1;old.characters=old.characters.filter(c=>c.id>=1055 && c.id<=1058);delete old.diplomacy.mission;delete old.diplomacy.lastMissionTurn;
+ const db=store(),old=campaignGift(newCampaignDraft(),'Kadiri',40000);old.version=1;delete old.workshopPlans;old.characters=old.characters.filter(c=>c.id>=1055 && c.id<=1058);delete old.diplomacy.mission;delete old.diplomacy.lastMissionTurn;
  const raw=JSON.stringify(old);db.m.set(LEGACY_DRAFT_KEY,raw);const result=loadCampaignDraft(db);
- assert.equal(result.version,4);assert.equal(result.characters.length,128);assert.equal(result.diplomacy.kingdoms.Singasari.coinsMilli,380000);
+ assert.equal(result.version,5);assert.equal(result.characters.length,128);assert.equal(result.diplomacy.kingdoms.Singasari.coinsMilli,380000);
  assert.equal(db.m.get(LEGACY_DRAFT_KEY),raw);assert.ok(db.m.has(DRAFT_KEY));
  const bad=store();old.turn=2;bad.m.set(LEGACY_DRAFT_KEY,JSON.stringify(old));assert.throws(()=>loadCampaignDraft(bad));assert.equal(bad.m.has(DRAFT_KEY),false);
 });

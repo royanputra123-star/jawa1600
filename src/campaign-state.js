@@ -9,17 +9,20 @@ import {OFFICE_ROSTER} from './office-roster.js';
 import {initialLedger, readLedger} from './diplomatic-ledger.js';
 import {giveMoney} from './diplomacy-system.js';
 import {assignMission,recallMission} from './diplomatic-mission.js';
+import {equipmentSpec} from './industry-system.js';
 
 const opinionByCity={1:60,2:52,3:56,5:62,6:54,7:58,9:57,10:61,11:50,12:55,14:48,15:60,16:58,17:53,19:59,20:51,21:57,23:50,24:62,25:53,26:55,28:51,29:61,30:57,31:52};
 const families=[['Rajasa',68],['Panjalu',66],['Kalingga',64],['Isyana',70],['Syailendra',62],['Sanjaya',63],['Medang',61],['Brawijaya',39],['Amoghapasa',46],['Janggala',34],['Galuh',52],['Tarumanagara',57],['Mangkunegaran',31]];
 const officials=[{id:1055,name:'Mpu Naradipa',role:'Penasihat Utama',age:50,intelligence:67},{id:1056,name:'Rakryan Dharmakara',role:'Hakim Agung',age:48,intelligence:67},{id:1057,name:'Ki Wira Candra',role:'Diplomat',age:43,intelligence:45},{id:1058,name:'Dyah Ganggawati',role:'Bendahara',age:39,intelligence:56}];
 const MAX_DECISIONS=10000;
-export const DRAFT_KEY='jawa1600.campaign-draft.v4';
+export const DRAFT_KEY='jawa1600.campaign-draft.v5';
+export const BACKUP_DRAFT_KEY='jawa1600.campaign-draft.v5.backup';
+export const V4_DRAFT_KEY='jawa1600.campaign-draft.v4';
 export const V3_DRAFT_KEY='jawa1600.campaign-draft.v3';
 export const PREVIOUS_DRAFT_KEY='jawa1600.campaign-draft.v2';
 export const LEGACY_DRAFT_KEY='jawa1600.campaign-draft.v1';
 
-function base(version=4) {
+function base(version=5) {
  return {
   version,kind:'incomplete-campaign-draft',turn:1,date:{year:1500,month:1},status:'incomplete',
   points:{legitimacy:null,law:null,diplomacy:null},
@@ -29,6 +32,7 @@ function base(version=4) {
   characters:structuredClone(version===1 ? officials : [...officials,...FAMILY_ROSTER,...(version>=4?OFFICE_ROSTER:[])]),
   // null artinya belum ditranskripsikan, bukan daftar kosong atau angka awal.
   stock:null,military:null,agreements:null,events:null,geography:null,
+  ...(version>=5?{workshopPlans:{}}:{}),
   diplomacy:{...readLedger(initialLedger()),...(version>=3?{mission:null,lastMissionTurn:0}:{})}, decisions:[]
  };
 }
@@ -47,6 +51,16 @@ function applyMission(draft,target){
  draft.diplomacy=target===null?recallMission(draft.diplomacy,{turn:draft.turn}):assignMission(draft.diplomacy,{turn:draft.turn,officer:person,target});
  draft.decisions.push({type:'mission',target});
 }
+// Pilihan awal turn belum memproduksi barang; stok dan fase 5 belum tersedia.
+function applyWorkshopPlan(draft,cityId,category,itemTier){
+ if(draft.decisions.length>=MAX_DECISIONS)throw Error('batas catatan keputusan tercapai');
+ const city=draft.cities.find(c=>c.id===cityId);
+ const match=city?.profile?.industry?.match(/^Bengkel Senjata T([1-4])$/);
+ if(!city || city.kingdom!=='Singasari' || !match)throw Error('bengkel milik pemain tidak tersedia');
+ equipmentSpec({category,itemTier,workshopTier:Number(match[1])});
+ draft.workshopPlans[cityId]={category,itemTier};
+ draft.decisions.push({type:'workshop',cityId,category,itemTier});
+}
 // Structural equality: urutan properti JSON tak memengaruhi validitas.
 function equal(a,b){
  if(a===b)return true;
@@ -61,13 +75,14 @@ function validateVersion(state,version) {
   for(const d of state.decisions){
    if(!d || typeof d!=='object' || Array.isArray(d))return false;
    if(d.type==='gift' && Object.keys(d).length===3 && typeof d.target==='string' && Number.isSafeInteger(d.amountMilli) && d.amountMilli>0)applyGift(expected,d.target,d.amountMilli);
+   else if(version>=5 && d.type==='workshop' && Object.keys(d).length===4 && Number.isInteger(d.cityId) && typeof d.category==='string' && Number.isInteger(d.itemTier))applyWorkshopPlan(expected,d.cityId,d.category,d.itemTier);
    else if(version>=3 && d.type==='mission' && Object.keys(d).length===2 && (typeof d.target==='string'||d.target===null))applyMission(expected,d.target);
    else return false;
   }
   return equal(state,expected);
  }catch{return false;}
 }
-export function validateCampaignDraft(state){return validateVersion(state,4);}
+export function validateCampaignDraft(state){return validateVersion(state,5);}
 export function campaignGift(state,target,amountMilli){
  if(!validateCampaignDraft(state))throw Error('state kampanye parsial tidak valid');
  const next=structuredClone(state);applyGift(next,target,amountMilli);return next;
@@ -75,6 +90,10 @@ export function campaignGift(state,target,amountMilli){
 export function campaignMission(state,target){
  if(!validateCampaignDraft(state))throw Error('state kampanye parsial tidak valid');
  const next=structuredClone(state);applyMission(next,target);return next;
+}
+export function campaignWorkshopPlan(state,cityId,category,itemTier){
+ if(!validateCampaignDraft(state))throw Error('state kampanye parsial tidak valid');
+ const next=structuredClone(state);applyWorkshopPlan(next,cityId,category,itemTier);return next;
 }
 // Pratinjau menggunakan aturan transfer yang sama, tanpa mengubah state.
 export function previewCampaignGift(state,target,amountMilli){
@@ -87,10 +106,23 @@ export function campaignDraftFromLedger(ledger){
 export function saveCampaignDraft(storage,state){
  if(!validateCampaignDraft(state))throw Error('state kampanye parsial tidak valid');
  const json=JSON.stringify(state);if(!validateCampaignDraft(JSON.parse(json)))throw Error('serialisasi state tidak valid');
+ // Jangan menimpa cadangan baik dengan data utama yang telah rusak.
+ const old=storage.getItem(DRAFT_KEY);
+ if(old!==null && old!==json){let previous;try{previous=JSON.parse(old);}catch{/* data utama rusak */}
+  if(validateCampaignDraft(previous))storage.setItem(BACKUP_DRAFT_KEY,old);
+ }
  storage.setItem(DRAFT_KEY,json);
+}
+export function restoreCampaignDraft(storage){
+ const raw=storage.getItem(BACKUP_DRAFT_KEY);if(raw===null)throw Error('tidak ada cadangan');
+ let state;try{state=JSON.parse(raw);}catch{throw Error('cadangan rusak: JSON tidak valid');}
+ if(!validateCampaignDraft(state))throw Error('cadangan rusak atau versi tidak didukung');
+ // Salin langsung: jangan menimpa cadangan dengan data utama yang rusak.
+ storage.setItem(DRAFT_KEY,raw);return state;
 }
 export function loadCampaignDraft(storage){
  let raw=storage.getItem(DRAFT_KEY),legacy=0;
+ if(raw===null){raw=storage.getItem(V4_DRAFT_KEY);if(raw!==null)legacy=4;}
  if(raw===null){raw=storage.getItem(V3_DRAFT_KEY);if(raw!==null)legacy=3;}
  if(raw===null){raw=storage.getItem(PREVIOUS_DRAFT_KEY);if(raw!==null)legacy=2;}
  if(raw===null){raw=storage.getItem(LEGACY_DRAFT_KEY);if(raw!==null)legacy=1;}

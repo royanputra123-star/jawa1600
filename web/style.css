@@ -3,3 +3,5 @@
 #gift-form{display:flex;gap:.7rem;align-items:end;flex-wrap:wrap;margin:1rem 0}#gift-form label{display:flex;flex-direction:column;gap:.3rem}#gift-form input,#gift-form select{min-height:44px;padding:.5rem;color:#332014;background:#fff7e5;border:1px solid #71502a;border-radius:4px;font:1rem system-ui,sans-serif}
 
 #mission-form{display:flex;gap:.7rem;align-items:end;flex-wrap:wrap;margin:.7rem 0}#mission-form label{display:flex;flex-direction:column;gap:.3rem}#mission-form select{min-height:44px;padding:.5rem;color:#332014;background:#fff7e5;border:1px solid #71502a;border-radius:4px;font:1rem system-ui,sans-serif}
+
+#workshop-form{display:flex;gap:.7rem;align-items:end;flex-wrap:wrap;margin:.7rem 0}#workshop-form label{display:flex;flex-direction:column;gap:.3rem}#workshop-form select{min-height:44px;padding:.5rem;color:#332014;background:#fff7e5;border:1px solid #71502a;border-radius:4px;font:1rem system-ui,sans-serif}
