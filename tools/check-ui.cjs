@@ -95,7 +95,7 @@ const assert = require('node:assert/strict');
    page.once('dialog',dialog=>dialog.accept());
    await page.getByRole('button',{name:'Ubah status kota'}).click();
    assert.match(await page.locator('.hud').textContent(),/Legitimasi 13/);
-   assert.match(await page.getByRole('row').filter({hasText:'Batu'}).textContent(),/kerajaan.*24/);
+   assert.match(await page.getByRole('row',{name:/^6 Batu Singasari/}).textContent(),/kerajaan.*24/);
    assert.equal(await page.locator('#royal-conversion-form').count(),0);
    await page.locator('#workshop-form select[name=category]').selectOption('zirah');
    await page.locator('#workshop-form select[name=tier]').selectOption('2');
@@ -119,7 +119,7 @@ const assert = require('node:assert/strict');
    assert.match(await page.locator('.hud').textContent(),/Legitimasi 13/);
    await page.locator('#close').click();
    await page.locator('nav [data-panel="governance"]').click();
-   assert.match(await page.getByRole('row').filter({hasText:'Batu'}).textContent(),/kerajaan.*24/);
+   assert.match(await page.getByRole('row',{name:/^6 Batu Singasari/}).textContent(),/kerajaan.*24/);
    await page.locator('#close').click();
    // Data draft yang rusak tidak menggantikan state yang sedang digunakan.
    await page.evaluate(()=>{const key='jawa1600.campaign-draft.v7';const s=JSON.parse(localStorage.getItem(key));s.date.month=2;localStorage.setItem(key,JSON.stringify(s));});
