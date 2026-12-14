@@ -20,7 +20,7 @@ test('kebijakan dipilih sekali dalam draft yang sama, membayar legitimasi dan be
 });
 test('v6 dan cadangannya dimigrasikan tanpa kehilangan keputusan atau menghapus sumber',()=>{
  const raw=readFileSync(new URL('./fixtures/draft-v6.json',import.meta.url),'utf8'),db=store();db.m.set(V6_DRAFT_KEY,raw);
- const migrated=loadCampaignDraft(db);assert.equal(migrated.version,7);assert.equal(migrated.taxPolicy,null);assert.equal(migrated.taxPolicySetTurn,null);
+ const migrated=loadCampaignDraft(db);assert.equal(migrated.version,8);assert.equal(migrated.taxPolicy,null);assert.equal(migrated.taxPolicySetTurn,null);
  assert.deepEqual(migrated.decisions,JSON.parse(raw).decisions);assert.equal(migrated.diplomacy.mission.target,'Mataram');assert.deepEqual(migrated.workshopPlans[5],{category:'zirah',itemTier:2});assert.equal(db.m.get(V6_DRAFT_KEY),raw);
  const b=store();b.m.set(V6_BACKUP_DRAFT_KEY,raw);b.m.set(DRAFT_KEY,'{');const recovered=restoreCampaignDraft(b);
  assert.deepEqual(recovered,migrated);assert.equal(b.m.get(V6_BACKUP_DRAFT_KEY),raw);assert.deepEqual(loadCampaignDraft(b),migrated);
@@ -49,4 +49,33 @@ test('konversi Kadipaten mengubah status, bagian dan Opinion sekali, serta tersi
  const db=store();saveCampaignDraft(db,after);assert.deepEqual(loadCampaignDraft(db),after);
  const bad=structuredClone(after);bad.cities.find(c=>c.id===6).royalConversion.recoveryBlockedTurns=0;
  assert.equal(validateCampaignDraft(bad),false);assert.throws(()=>saveCampaignDraft(db,bad));assert.deepEqual(loadCampaignDraft(db),after);
+});
+
+test('v7 dengan semua keputusan dimigrasi ke v8 dan cadangan sumber tidak dihapus',async()=>{
+ const {V7_DRAFT_KEY,V7_BACKUP_DRAFT_KEY}=await import('../src/campaign-state.js');
+ const raw=readFileSync(new URL('./fixtures/draft-v7.json',import.meta.url),'utf8');
+ const source=JSON.parse(raw),db=store();db.m.set(V7_DRAFT_KEY,raw);
+ const next=loadCampaignDraft(db);
+ assert.equal(next.version,8);assert.deepEqual(next.decisions,source.decisions);
+ assert.equal(next.taxPolicy,'tinggi');assert.equal(next.points.legitimacy,13);
+ assert.equal(next.cities.find(c=>c.id===6).opinion,24);
+ assert.equal(next.cities.find(c=>c.id===6).status,'kerajaan');
+ assert.deepEqual(next.diplomacy,source.diplomacy);assert.deepEqual(next.workshopPlans,source.workshopPlans);
+ assert.deepEqual(next.stock.workshops[5],{iron:1000,coal:200,senjata:[0,0,0],zirah:[0,0,0]});
+ assert.equal(db.m.get(V7_DRAFT_KEY),raw);assert.deepEqual(loadCampaignDraft(db),next);
+ const backup=store();backup.m.set(V7_BACKUP_DRAFT_KEY,raw);backup.m.set(DRAFT_KEY,'{');
+ assert.deepEqual(restoreCampaignDraft(backup),next);assert.equal(backup.m.get(V7_BACKUP_DRAFT_KEY),raw);
+ const damaged=store();const bad=JSON.parse(raw);bad.cities.find(c=>c.id===6).opinion++;
+ damaged.m.set(V7_DRAFT_KEY,JSON.stringify(bad));assert.throws(()=>loadCampaignDraft(damaged));assert.equal(damaged.m.has(DRAFT_KEY),false);
+ const badStock=structuredClone(next);badStock.stock.workshops[5].iron++;assert.equal(validateCampaignDraft(badStock),false);
+});
+
+test('prakiraan pajak memakai perhitungan ekonomi yang sama tanpa mengubah data',async()=>{
+ const {estimateCityTax,calculateLimitedEconomyMonth}=await import('../src/monthly-economy.js');
+ const city={id:5,npdMilli:36000,sharePercent:100,localOpinion:62,modifiersBp:[800,800,1000],activeModifiers:[{buildingId:'pasar',modifierBp:500}]};
+ const copy=structuredClone(city);
+ const estimated=estimateCityTax({city,activeBuildingIds:['pasar'],taxPolicy:'tinggi'});
+ const monthly=calculateLimitedEconomyMonth({turn:1,lastProcessedTurn:null,treasury:{numerator:'0',denominator:'1'},taxPolicy:'tinggi',cities:[city],buildings:[{id:'pasar',enabled:true,priority:1,costMilli:0}],workshops:[]});
+ assert.deepEqual(estimated,monthly.report.cityTax);assert.deepEqual(estimated,{numerator:'52560',denominator:'1'});assert.deepEqual(city,copy);
+ assert.throws(()=>estimateCityTax({city,activeBuildingIds:[]}));
 });

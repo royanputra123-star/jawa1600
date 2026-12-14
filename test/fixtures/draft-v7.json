@@ -1,0 +1,2050 @@
+{
+  "version": 7,
+  "kind": "incomplete-campaign-draft",
+  "turn": 1,
+  "date": {
+    "year": 1500,
+    "month": 1
+  },
+  "status": "incomplete",
+  "points": {
+    "legitimacy": 13,
+    "law": 25,
+    "diplomacy": 25
+  },
+  "cities": [
+    {
+      "id": 1,
+      "name": "Yogyakarta",
+      "kingdom": "Mataram",
+      "status": "kerajaan",
+      "npd": 34,
+      "sharePercent": 100,
+      "capital": true,
+      "opinion": 60,
+      "profile": {
+        "id": 1,
+        "buildings": [
+          "Pasar",
+          "Perpustakaan/Akademia"
+        ],
+        "production": "Sawah Beras T2",
+        "industry": null
+      }
+    },
+    {
+      "id": 2,
+      "name": "Surakarta",
+      "kingdom": "Mataram",
+      "status": "kadipaten",
+      "npd": 12,
+      "sharePercent": 35,
+      "capital": false,
+      "opinion": 52,
+      "profile": {
+        "id": 2,
+        "buildings": [
+          "Kastil",
+          "Pasar"
+        ],
+        "production": "Hutan Kayu T1",
+        "industry": null
+      }
+    },
+    {
+      "id": 3,
+      "name": "Klaten",
+      "kingdom": "Mataram",
+      "status": "otonom",
+      "npd": 13,
+      "sharePercent": 50,
+      "capital": false,
+      "opinion": 56,
+      "profile": {
+        "id": 3,
+        "buildings": [
+          "Perpustakaan/Akademia"
+        ],
+        "production": "Kebun Herbal T1",
+        "industry": "Rumah Herbal T1"
+      }
+    },
+    {
+      "id": 5,
+      "name": "Malang",
+      "kingdom": "Singasari",
+      "status": "kerajaan",
+      "npd": 36,
+      "sharePercent": 100,
+      "capital": true,
+      "opinion": 62,
+      "profile": {
+        "id": 5,
+        "buildings": [
+          "Kastil",
+          "Pasar"
+        ],
+        "production": "Tambang Besi T3",
+        "industry": "Bengkel Senjata T1"
+      }
+    },
+    {
+      "id": 6,
+      "name": "Batu",
+      "kingdom": "Singasari",
+      "status": "kerajaan",
+      "npd": 11,
+      "sharePercent": 100,
+      "capital": false,
+      "opinion": 24,
+      "profile": {
+        "id": 6,
+        "buildings": [
+          "Kastil",
+          "Perpustakaan/Akademia"
+        ],
+        "production": "Peternakan Wol T1",
+        "industry": "Rumah Pemintal T1"
+      },
+      "royalConversion": {
+        "turn": 1,
+        "recoveryBlockedTurns": 8
+      }
+    },
+    {
+      "id": 7,
+      "name": "Pasuruan",
+      "kingdom": "Singasari",
+      "status": "otonom",
+      "npd": 14,
+      "sharePercent": 50,
+      "capital": false,
+      "opinion": 58,
+      "profile": {
+        "id": 7,
+        "buildings": [
+          "Pasar",
+          "Arena"
+        ],
+        "production": "Sawah Tebu T1",
+        "industry": "Pabrik Gula T1"
+      }
+    },
+    {
+      "id": 9,
+      "name": "Surabaya",
+      "kingdom": "Singasari",
+      "status": "kerajaan",
+      "npd": 20,
+      "sharePercent": 100,
+      "capital": false,
+      "opinion": 57,
+      "profile": {
+        "id": 9,
+        "buildings": [
+          "Pasar",
+          "Benteng"
+        ],
+        "production": "Rumah Pemintal Sutera T2",
+        "industry": null
+      }
+    },
+    {
+      "id": 10,
+      "name": "Kediri",
+      "kingdom": "Kadiri",
+      "status": "kerajaan",
+      "npd": 35,
+      "sharePercent": 100,
+      "capital": true,
+      "opinion": 61,
+      "profile": {
+        "id": 10,
+        "buildings": [
+          "Pasar",
+          "Kastil"
+        ],
+        "production": "Sawah Beras T2",
+        "industry": "Pabrik Tuak T1"
+      }
+    },
+    {
+      "id": 11,
+      "name": "Blitar",
+      "kingdom": "Kadiri",
+      "status": "kadipaten",
+      "npd": 12,
+      "sharePercent": 35,
+      "capital": false,
+      "opinion": 50,
+      "profile": {
+        "id": 11,
+        "buildings": [
+          "Kastil"
+        ],
+        "production": "Tambang Besi T1",
+        "industry": "Bengkel Senjata T1"
+      }
+    },
+    {
+      "id": 12,
+      "name": "Madiun",
+      "kingdom": "Kadiri",
+      "status": "otonom",
+      "npd": 12,
+      "sharePercent": 50,
+      "capital": false,
+      "opinion": 55,
+      "profile": {
+        "id": 12,
+        "buildings": [
+          "Pasar"
+        ],
+        "production": "Sawah Tebu T1",
+        "industry": "Pabrik Gula T1"
+      }
+    },
+    {
+      "id": 14,
+      "name": "Jombang",
+      "kingdom": "Kadiri",
+      "status": "kadipaten",
+      "npd": 10,
+      "sharePercent": 35,
+      "capital": false,
+      "opinion": 48,
+      "profile": {
+        "id": 14,
+        "buildings": [
+          "Pasar",
+          "Kastil"
+        ],
+        "production": "Sawah Jagung T1",
+        "industry": "Pabrik Alkohol T1"
+      }
+    },
+    {
+      "id": 15,
+      "name": "Denpasar",
+      "kingdom": "Kanjuruhan",
+      "status": "kerajaan",
+      "npd": 33,
+      "sharePercent": 100,
+      "capital": true,
+      "opinion": 60,
+      "profile": {
+        "id": 15,
+        "buildings": [
+          "Pasar",
+          "Benteng"
+        ],
+        "production": "Peternakan Daging T2",
+        "industry": null
+      }
+    },
+    {
+      "id": 16,
+      "name": "Banyuwangi",
+      "kingdom": "Kanjuruhan",
+      "status": "otonom",
+      "npd": 15,
+      "sharePercent": 50,
+      "capital": false,
+      "opinion": 58,
+      "profile": {
+        "id": 16,
+        "buildings": [
+          "Pasar",
+          "Perpustakaan/Akademia"
+        ],
+        "production": "Pabrik Dupa T1",
+        "industry": null
+      }
+    },
+    {
+      "id": 17,
+      "name": "Jember",
+      "kingdom": "Kanjuruhan",
+      "status": "kadipaten",
+      "npd": 12,
+      "sharePercent": 35,
+      "capital": false,
+      "opinion": 53,
+      "profile": {
+        "id": 17,
+        "buildings": [
+          "Kastil"
+        ],
+        "production": "Sawah Beras T1",
+        "industry": null
+      }
+    },
+    {
+      "id": 19,
+      "name": "Sidoarjo",
+      "kingdom": "Kahuripan",
+      "status": "kerajaan",
+      "npd": 32,
+      "sharePercent": 100,
+      "capital": true,
+      "opinion": 59,
+      "profile": {
+        "id": 19,
+        "buildings": [
+          "Pasar",
+          "Kastil"
+        ],
+        "production": "Sawah Beras T2",
+        "industry": "Pabrik Tuak T1"
+      }
+    },
+    {
+      "id": 20,
+      "name": "Lamongan",
+      "kingdom": "Kahuripan",
+      "status": "kadipaten",
+      "npd": 11,
+      "sharePercent": 35,
+      "capital": false,
+      "opinion": 51,
+      "profile": {
+        "id": 20,
+        "buildings": [
+          "Kastil",
+          "Pasar"
+        ],
+        "production": "Peternakan Daging T1",
+        "industry": null
+      }
+    },
+    {
+      "id": 21,
+      "name": "Tuban",
+      "kingdom": "Kahuripan",
+      "status": "otonom",
+      "npd": 14,
+      "sharePercent": 50,
+      "capital": false,
+      "opinion": 57,
+      "profile": {
+        "id": 21,
+        "buildings": [
+          "Pasar",
+          "Benteng"
+        ],
+        "production": "Pabrik Kertas T1",
+        "industry": null
+      }
+    },
+    {
+      "id": 23,
+      "name": "Bangkalan",
+      "kingdom": "Kahuripan",
+      "status": "kadipaten",
+      "npd": 10,
+      "sharePercent": 35,
+      "capital": false,
+      "opinion": 50,
+      "profile": {
+        "id": 23,
+        "buildings": [
+          "Kastil"
+        ],
+        "production": "Sawah Jagung T1",
+        "industry": "Pabrik Alkohol T1"
+      }
+    },
+    {
+      "id": 24,
+      "name": "Semarang",
+      "kingdom": "Jenggala",
+      "status": "kerajaan",
+      "npd": 31,
+      "sharePercent": 100,
+      "capital": true,
+      "opinion": 62,
+      "profile": {
+        "id": 24,
+        "buildings": [
+          "Pasar",
+          "Benteng"
+        ],
+        "production": "Tambang Batu T2",
+        "industry": null
+      }
+    },
+    {
+      "id": 25,
+      "name": "Demak",
+      "kingdom": "Jenggala",
+      "status": "kadipaten",
+      "npd": 12,
+      "sharePercent": 35,
+      "capital": false,
+      "opinion": 53,
+      "profile": {
+        "id": 25,
+        "buildings": [
+          "Pasar",
+          "Kastil"
+        ],
+        "production": "Sawah Beras T1",
+        "industry": null
+      }
+    },
+    {
+      "id": 26,
+      "name": "Purwodadi",
+      "kingdom": "Jenggala",
+      "status": "otonom",
+      "npd": 11,
+      "sharePercent": 50,
+      "capital": false,
+      "opinion": 55,
+      "profile": {
+        "id": 26,
+        "buildings": [
+          "Perpustakaan/Akademia"
+        ],
+        "production": "Tambang Batu Bara T1",
+        "industry": null
+      }
+    },
+    {
+      "id": 28,
+      "name": "Pati",
+      "kingdom": "Jenggala",
+      "status": "kadipaten",
+      "npd": 13,
+      "sharePercent": 35,
+      "capital": false,
+      "opinion": 51,
+      "profile": {
+        "id": 28,
+        "buildings": [
+          "Pasar"
+        ],
+        "production": "Sawah Tebu T1",
+        "industry": "Pabrik Gula T1"
+      }
+    },
+    {
+      "id": 29,
+      "name": "Jepara",
+      "kingdom": "Kalingga",
+      "status": "kerajaan",
+      "npd": 30,
+      "sharePercent": 100,
+      "capital": true,
+      "opinion": 61,
+      "profile": {
+        "id": 29,
+        "buildings": [
+          "Pasar",
+          "Kastil",
+          "Benteng"
+        ],
+        "production": "Hutan Kayu T2",
+        "industry": null
+      }
+    },
+    {
+      "id": 30,
+      "name": "Tegal",
+      "kingdom": "Kalingga",
+      "status": "otonom",
+      "npd": 12,
+      "sharePercent": 50,
+      "capital": false,
+      "opinion": 57,
+      "profile": {
+        "id": 30,
+        "buildings": [
+          "Pasar"
+        ],
+        "production": "Sawah Beras T1",
+        "industry": null
+      }
+    },
+    {
+      "id": 31,
+      "name": "Banyumas",
+      "kingdom": "Kalingga",
+      "status": "kadipaten",
+      "npd": 11,
+      "sharePercent": 35,
+      "capital": false,
+      "opinion": 52,
+      "profile": {
+        "id": 31,
+        "buildings": [
+          "Kastil",
+          "Perpustakaan/Akademia"
+        ],
+        "production": "Peternakan Wol T1",
+        "industry": "Rumah Pemintal T1"
+      }
+    }
+  ],
+  "villages": [
+    {
+      "id": 1,
+      "name": "Sukodono",
+      "parentCityId": 5,
+      "baseTax": 3,
+      "product": "Beras",
+      "headId": 1033
+    },
+    {
+      "id": 2,
+      "name": "Tlogomas",
+      "parentCityId": 5,
+      "baseTax": 2,
+      "product": "Kayu",
+      "headId": 1034
+    },
+    {
+      "id": 3,
+      "name": "Junrejo",
+      "parentCityId": 6,
+      "baseTax": 2,
+      "product": "Wol",
+      "headId": 1035
+    },
+    {
+      "id": 4,
+      "name": "Kejapanan",
+      "parentCityId": 7,
+      "baseTax": 2,
+      "product": "Tebu",
+      "headId": 1036
+    },
+    {
+      "id": 5,
+      "name": "Nglegok",
+      "parentCityId": 11,
+      "baseTax": 2,
+      "product": "Beras",
+      "headId": 1037
+    },
+    {
+      "id": 6,
+      "name": "Wates",
+      "parentCityId": 10,
+      "baseTax": 3,
+      "product": "Jagung",
+      "headId": 1038
+    },
+    {
+      "id": 7,
+      "name": "Pagu",
+      "parentCityId": 10,
+      "baseTax": 2,
+      "product": "Beras",
+      "headId": 1039
+    },
+    {
+      "id": 8,
+      "name": "Menganti",
+      "parentCityId": 19,
+      "baseTax": 3,
+      "product": "Beras",
+      "headId": 1040
+    },
+    {
+      "id": 9,
+      "name": "Krian",
+      "parentCityId": 19,
+      "baseTax": 2,
+      "product": "Kayu",
+      "headId": 1041
+    },
+    {
+      "id": 10,
+      "name": "Deket",
+      "parentCityId": 20,
+      "baseTax": 2,
+      "product": "Daging",
+      "headId": 1042
+    },
+    {
+      "id": 11,
+      "name": "Mranggen",
+      "parentCityId": 24,
+      "baseTax": 3,
+      "product": "Beras",
+      "headId": 1043
+    },
+    {
+      "id": 12,
+      "name": "Sayung",
+      "parentCityId": 25,
+      "baseTax": 2,
+      "product": "Jagung",
+      "headId": 1044
+    },
+    {
+      "id": 13,
+      "name": "Gubug",
+      "parentCityId": 26,
+      "baseTax": 2,
+      "product": "Batu bara",
+      "headId": 1045
+    },
+    {
+      "id": 14,
+      "name": "Tahunan",
+      "parentCityId": 29,
+      "baseTax": 3,
+      "product": "Kayu",
+      "headId": 1046
+    },
+    {
+      "id": 15,
+      "name": "Mlonggo",
+      "parentCityId": 29,
+      "baseTax": 2,
+      "product": "Beras",
+      "headId": 1047
+    },
+    {
+      "id": 16,
+      "name": "Bangsri",
+      "parentCityId": 29,
+      "baseTax": 2,
+      "product": "Jagung",
+      "headId": 1048
+    },
+    {
+      "id": 17,
+      "name": "Gamping",
+      "parentCityId": 1,
+      "baseTax": 3,
+      "product": "Beras",
+      "headId": 1049
+    },
+    {
+      "id": 18,
+      "name": "Wedi",
+      "parentCityId": 3,
+      "baseTax": 2,
+      "product": "Daun herbal",
+      "headId": 1050
+    },
+    {
+      "id": 19,
+      "name": "Kartasura",
+      "parentCityId": 2,
+      "baseTax": 2,
+      "product": "Kayu",
+      "headId": 1051
+    },
+    {
+      "id": 20,
+      "name": "Mengwi",
+      "parentCityId": 15,
+      "baseTax": 2,
+      "product": "Daging",
+      "headId": 1052
+    },
+    {
+      "id": 21,
+      "name": "Rogojampi",
+      "parentCityId": 16,
+      "baseTax": 2,
+      "product": "Dupa",
+      "headId": 1053
+    },
+    {
+      "id": 22,
+      "name": "Sumbersari",
+      "parentCityId": 17,
+      "baseTax": 2,
+      "product": "Beras",
+      "headId": 1054
+    }
+  ],
+  "families": [
+    {
+      "name": "Rajasa",
+      "opinion": 68
+    },
+    {
+      "name": "Panjalu",
+      "opinion": 66
+    },
+    {
+      "name": "Kalingga",
+      "opinion": 64
+    },
+    {
+      "name": "Isyana",
+      "opinion": 70
+    },
+    {
+      "name": "Syailendra",
+      "opinion": 62
+    },
+    {
+      "name": "Sanjaya",
+      "opinion": 63
+    },
+    {
+      "name": "Medang",
+      "opinion": 61
+    },
+    {
+      "name": "Brawijaya",
+      "opinion": 39
+    },
+    {
+      "name": "Amoghapasa",
+      "opinion": 46
+    },
+    {
+      "name": "Janggala",
+      "opinion": 34
+    },
+    {
+      "name": "Galuh",
+      "opinion": 52
+    },
+    {
+      "name": "Tarumanagara",
+      "opinion": 57
+    },
+    {
+      "name": "Mangkunegaran",
+      "opinion": 31
+    }
+  ],
+  "characters": [
+    {
+      "id": 1055,
+      "name": "Mpu Naradipa",
+      "role": "Penasihat Utama",
+      "age": 50,
+      "intelligence": 67,
+      "alive": true,
+      "imprisoned": false
+    },
+    {
+      "id": 1056,
+      "name": "Rakryan Dharmakara",
+      "role": "Hakim Agung",
+      "age": 48,
+      "intelligence": 67,
+      "alive": true,
+      "imprisoned": false
+    },
+    {
+      "id": 1057,
+      "name": "Ki Wira Candra",
+      "role": "Diplomat",
+      "age": 43,
+      "intelligence": 45,
+      "alive": true,
+      "imprisoned": false
+    },
+    {
+      "id": 1058,
+      "name": "Dyah Ganggawati",
+      "role": "Bendahara",
+      "age": 39,
+      "intelligence": 56,
+      "alive": true,
+      "imprisoned": false
+    },
+    {
+      "id": 1071,
+      "family": "Rajasa",
+      "name": "Rakai Tunggul Ametung",
+      "relationship": "Kepala keluarga",
+      "age": 48,
+      "intelligence": 72
+    },
+    {
+      "id": 1072,
+      "family": "Rajasa",
+      "name": "Dewi Kenanga",
+      "relationship": "Pasangan",
+      "age": 45,
+      "intelligence": 61
+    },
+    {
+      "id": 1073,
+      "family": "Rajasa",
+      "name": "Ranggawuni",
+      "relationship": "Anak",
+      "age": 25,
+      "intelligence": 68
+    },
+    {
+      "id": 1074,
+      "family": "Rajasa",
+      "name": "Mahisa",
+      "relationship": "Anak",
+      "age": 21,
+      "intelligence": 61
+    },
+    {
+      "id": 1075,
+      "family": "Rajasa",
+      "name": "Sri",
+      "relationship": "Anak",
+      "age": 17,
+      "intelligence": 62
+    },
+    {
+      "id": 1076,
+      "family": "Panjalu",
+      "name": "Rakryan Jayengrana",
+      "relationship": "Kepala keluarga",
+      "age": 47,
+      "intelligence": 70
+    },
+    {
+      "id": 1077,
+      "family": "Panjalu",
+      "name": "Dewi Kirana",
+      "relationship": "Pasangan",
+      "age": 44,
+      "intelligence": 65
+    },
+    {
+      "id": 1078,
+      "family": "Panjalu",
+      "name": "Jayengpura",
+      "relationship": "Anak",
+      "age": 24,
+      "intelligence": 67
+    },
+    {
+      "id": 1079,
+      "family": "Panjalu",
+      "name": "Smaradhana",
+      "relationship": "Anak",
+      "age": 19,
+      "intelligence": 61
+    },
+    {
+      "id": 1080,
+      "family": "Panjalu",
+      "name": "Laksmi",
+      "relationship": "Anak",
+      "age": 15,
+      "intelligence": 60
+    },
+    {
+      "id": 1081,
+      "family": "Kalingga",
+      "name": "Rakryan Wiraatmaja",
+      "relationship": "Kepala keluarga",
+      "age": 51,
+      "intelligence": 66
+    },
+    {
+      "id": 1082,
+      "family": "Kalingga",
+      "name": "Dewi Sasmita",
+      "relationship": "Pasangan",
+      "age": 48,
+      "intelligence": 62
+    },
+    {
+      "id": 1083,
+      "family": "Kalingga",
+      "name": "Wiguna",
+      "relationship": "Anak",
+      "age": 27,
+      "intelligence": 64
+    },
+    {
+      "id": 1084,
+      "family": "Kalingga",
+      "name": "Prabasari",
+      "relationship": "Anak",
+      "age": 22,
+      "intelligence": 65
+    },
+    {
+      "id": 1085,
+      "family": "Isyana",
+      "name": "Rakryan Dharmawangsa",
+      "relationship": "Kepala keluarga",
+      "age": 46,
+      "intelligence": 75
+    },
+    {
+      "id": 1086,
+      "family": "Isyana",
+      "name": "Dewi Ratih",
+      "relationship": "Pasangan",
+      "age": 43,
+      "intelligence": 68
+    },
+    {
+      "id": 1087,
+      "family": "Isyana",
+      "name": "Airlangga",
+      "relationship": "Anak",
+      "age": 23,
+      "intelligence": 74
+    },
+    {
+      "id": 1088,
+      "family": "Isyana",
+      "name": "Wijayanti",
+      "relationship": "Anak",
+      "age": 20,
+      "intelligence": 68
+    },
+    {
+      "id": 1089,
+      "family": "Isyana",
+      "name": "Jayasena (Isyana)",
+      "relationship": "Anak",
+      "age": 16,
+      "intelligence": 57
+    },
+    {
+      "id": 1090,
+      "family": "Syailendra",
+      "name": "Rakryan Samaratungga",
+      "relationship": "Kepala keluarga",
+      "age": 53,
+      "intelligence": 80
+    },
+    {
+      "id": 1091,
+      "family": "Syailendra",
+      "name": "Dewi Tara",
+      "relationship": "Pasangan",
+      "age": 49,
+      "intelligence": 75
+    },
+    {
+      "id": 1092,
+      "family": "Syailendra",
+      "name": "Balaputra",
+      "relationship": "Anak",
+      "age": 28,
+      "intelligence": 77
+    },
+    {
+      "id": 1093,
+      "family": "Syailendra",
+      "name": "Pramodhawardani",
+      "relationship": "Anak",
+      "age": 24,
+      "intelligence": 72
+    },
+    {
+      "id": 1094,
+      "family": "Syailendra",
+      "name": "Dhananjaya",
+      "relationship": "Anak",
+      "age": 18,
+      "intelligence": 63
+    },
+    {
+      "id": 1095,
+      "family": "Sanjaya",
+      "name": "Rakai Panangkaran",
+      "relationship": "Kepala keluarga",
+      "age": 49,
+      "intelligence": 72
+    },
+    {
+      "id": 1096,
+      "family": "Sanjaya",
+      "name": "Dewi Manasih",
+      "relationship": "Pasangan",
+      "age": 46,
+      "intelligence": 64
+    },
+    {
+      "id": 1097,
+      "family": "Sanjaya",
+      "name": "Samaratungga (Sanjaya)",
+      "relationship": "Anak",
+      "age": 26,
+      "intelligence": 65
+    },
+    {
+      "id": 1098,
+      "family": "Sanjaya",
+      "name": "Pramesti",
+      "relationship": "Anak",
+      "age": 21,
+      "intelligence": 66
+    },
+    {
+      "id": 1099,
+      "family": "Medang",
+      "name": "Rakryan Watu Gunung",
+      "relationship": "Kepala keluarga",
+      "age": 44,
+      "intelligence": 60
+    },
+    {
+      "id": 1100,
+      "family": "Medang",
+      "name": "Dewi Puspita",
+      "relationship": "Pasangan",
+      "age": 42,
+      "intelligence": 58
+    },
+    {
+      "id": 1101,
+      "family": "Medang",
+      "name": "Rangga",
+      "relationship": "Anak",
+      "age": 22,
+      "intelligence": 62
+    },
+    {
+      "id": 1102,
+      "family": "Medang",
+      "name": "Sari",
+      "relationship": "Anak",
+      "age": 18,
+      "intelligence": 64
+    },
+    {
+      "id": 1103,
+      "family": "Brawijaya",
+      "name": "Rakai Gajah Mada",
+      "relationship": "Kepala keluarga",
+      "age": 45,
+      "intelligence": 74
+    },
+    {
+      "id": 1104,
+      "family": "Brawijaya",
+      "name": "Dewi Candrawati",
+      "relationship": "Pasangan",
+      "age": 43,
+      "intelligence": 63
+    },
+    {
+      "id": 1105,
+      "family": "Brawijaya",
+      "name": "Arya",
+      "relationship": "Anak",
+      "age": 20,
+      "intelligence": 60
+    },
+    {
+      "id": 1106,
+      "family": "Brawijaya",
+      "name": "Kencana",
+      "relationship": "Anak",
+      "age": 18,
+      "intelligence": 62
+    },
+    {
+      "id": 1107,
+      "family": "Amoghapasa",
+      "name": "Rakryan Satyapala",
+      "relationship": "Kepala keluarga",
+      "age": 42,
+      "intelligence": 58
+    },
+    {
+      "id": 1108,
+      "family": "Amoghapasa",
+      "name": "Dewi Lelana",
+      "relationship": "Pasangan",
+      "age": 39,
+      "intelligence": 58
+    },
+    {
+      "id": 1109,
+      "family": "Amoghapasa",
+      "name": "Sudarma",
+      "relationship": "Anak",
+      "age": 19,
+      "intelligence": 58
+    },
+    {
+      "id": 1110,
+      "family": "Amoghapasa",
+      "name": "Kirana (Amoghapasa)",
+      "relationship": "Anak",
+      "age": 16,
+      "intelligence": 60
+    },
+    {
+      "id": 1111,
+      "family": "Janggala",
+      "name": "Rakryan Jayasena",
+      "relationship": "Kepala keluarga",
+      "age": 50,
+      "intelligence": 72
+    },
+    {
+      "id": 1112,
+      "family": "Janggala",
+      "name": "Dewi Purnami",
+      "relationship": "Pasangan",
+      "age": 46,
+      "intelligence": 70
+    },
+    {
+      "id": 1113,
+      "family": "Janggala",
+      "name": "Sena",
+      "relationship": "Anak",
+      "age": 25,
+      "intelligence": 65
+    },
+    {
+      "id": 1114,
+      "family": "Janggala",
+      "name": "Wulan",
+      "relationship": "Anak",
+      "age": 22,
+      "intelligence": 68
+    },
+    {
+      "id": 1115,
+      "family": "Janggala",
+      "name": "Bima",
+      "relationship": "Anak",
+      "age": 17,
+      "intelligence": 59
+    },
+    {
+      "id": 1116,
+      "family": "Galuh",
+      "name": "Rakryan Purbasora",
+      "relationship": "Kepala keluarga",
+      "age": 43,
+      "intelligence": 48
+    },
+    {
+      "id": 1117,
+      "family": "Galuh",
+      "name": "Dewi Mayang",
+      "relationship": "Pasangan",
+      "age": 40,
+      "intelligence": 52
+    },
+    {
+      "id": 1118,
+      "family": "Galuh",
+      "name": "Sanghyang",
+      "relationship": "Anak",
+      "age": 20,
+      "intelligence": 58
+    },
+    {
+      "id": 1119,
+      "family": "Galuh",
+      "name": "Ratna",
+      "relationship": "Anak",
+      "age": 18,
+      "intelligence": 60
+    },
+    {
+      "id": 1120,
+      "family": "Tarumanagara",
+      "name": "Rakryan Purnawarman",
+      "relationship": "Kepala keluarga",
+      "age": 55,
+      "intelligence": 54
+    },
+    {
+      "id": 1121,
+      "family": "Tarumanagara",
+      "name": "Dewi Niskala",
+      "relationship": "Pasangan",
+      "age": 51,
+      "intelligence": 57
+    },
+    {
+      "id": 1122,
+      "family": "Tarumanagara",
+      "name": "Rajaputra",
+      "relationship": "Anak",
+      "age": 29,
+      "intelligence": 71
+    },
+    {
+      "id": 1123,
+      "family": "Tarumanagara",
+      "name": "Dewi Sinta",
+      "relationship": "Anak",
+      "age": 24,
+      "intelligence": 67
+    },
+    {
+      "id": 1124,
+      "family": "Tarumanagara",
+      "name": "Kertajaya",
+      "relationship": "Anak",
+      "age": 19,
+      "intelligence": 64
+    },
+    {
+      "id": 1125,
+      "family": "Mangkunegaran",
+      "name": "Raden Mas Wiratama",
+      "relationship": "Kepala keluarga",
+      "age": 41,
+      "intelligence": 42
+    },
+    {
+      "id": 1126,
+      "family": "Mangkunegaran",
+      "name": "Dewi Larasati",
+      "relationship": "Pasangan",
+      "age": 38,
+      "intelligence": 48
+    },
+    {
+      "id": 1127,
+      "family": "Mangkunegaran",
+      "name": "Suryanata",
+      "relationship": "Anak",
+      "age": 18,
+      "intelligence": 60
+    },
+    {
+      "id": 1128,
+      "family": "Mangkunegaran",
+      "name": "Puspa",
+      "relationship": "Anak",
+      "age": 15,
+      "intelligence": 58
+    },
+    {
+      "id": 1001,
+      "name": "Raden Wira Kusuma",
+      "age": 42,
+      "intelligence": 70,
+      "sourceRole": "kota",
+      "sourceLocationId": 1,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1002,
+      "name": "Ki Jaya Prana",
+      "age": 38,
+      "intelligence": 55,
+      "sourceRole": "kota",
+      "sourceLocationId": 2,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1003,
+      "name": "Rakai Manggala",
+      "age": 35,
+      "intelligence": 58,
+      "sourceRole": "kota",
+      "sourceLocationId": 3,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1004,
+      "name": "Mpu Sura",
+      "age": 41,
+      "intelligence": 52,
+      "sourceRole": "kota",
+      "sourceLocationId": 4,
+      "retiredCity": true,
+      "origin": null,
+      "baseBonus": null,
+      "appointmentStatus": "free-candidate"
+    },
+    {
+      "id": 1005,
+      "name": "Rakryan Kusuma Jaya",
+      "age": 44,
+      "intelligence": 70,
+      "sourceRole": "kota",
+      "sourceLocationId": 5,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1006,
+      "name": "Ki Nala Wira",
+      "age": 36,
+      "intelligence": 50,
+      "sourceRole": "kota",
+      "sourceLocationId": 6,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1007,
+      "name": "Raden Darma Wijaya",
+      "age": 39,
+      "intelligence": 56,
+      "sourceRole": "kota",
+      "sourceLocationId": 7,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1008,
+      "name": "Ki Jagat Rasa",
+      "age": 33,
+      "intelligence": 48,
+      "sourceRole": "kota",
+      "sourceLocationId": 8,
+      "retiredCity": true,
+      "origin": null,
+      "baseBonus": null,
+      "appointmentStatus": "free-candidate"
+    },
+    {
+      "id": 1009,
+      "name": "Rakai Sura Nata",
+      "age": 41,
+      "intelligence": 62,
+      "sourceRole": "kota",
+      "sourceLocationId": 9,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1010,
+      "name": "Rakryan Prapanca",
+      "age": 45,
+      "intelligence": 68,
+      "sourceRole": "kota",
+      "sourceLocationId": 10,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1011,
+      "name": "Ki Wira Nata",
+      "age": 37,
+      "intelligence": 54,
+      "sourceRole": "kota",
+      "sourceLocationId": 11,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1012,
+      "name": "Mpu Arya Wisesa",
+      "age": 40,
+      "intelligence": 57,
+      "sourceRole": "kota",
+      "sourceLocationId": 12,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1013,
+      "name": "Ki Prawira Jati",
+      "age": 36,
+      "intelligence": 51,
+      "sourceRole": "kota",
+      "sourceLocationId": 13,
+      "retiredCity": true,
+      "origin": null,
+      "baseBonus": null,
+      "appointmentStatus": "free-candidate"
+    },
+    {
+      "id": 1014,
+      "name": "Raden Jaya Sena",
+      "age": 38,
+      "intelligence": 55,
+      "sourceRole": "kota",
+      "sourceLocationId": 14,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1015,
+      "name": "Rakai Dharma",
+      "age": 42,
+      "intelligence": 66,
+      "sourceRole": "kota",
+      "sourceLocationId": 15,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1016,
+      "name": "Ki Guna Pertiwi",
+      "age": 40,
+      "intelligence": 58,
+      "sourceRole": "kota",
+      "sourceLocationId": 16,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1017,
+      "name": "Raden Wana Jaya",
+      "age": 35,
+      "intelligence": 53,
+      "sourceRole": "kota",
+      "sourceLocationId": 17,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1018,
+      "name": "Mpu Raga Kusuma",
+      "age": 41,
+      "intelligence": 50,
+      "sourceRole": "kota",
+      "sourceLocationId": 18,
+      "retiredCity": true,
+      "origin": null,
+      "baseBonus": null,
+      "appointmentStatus": "free-candidate"
+    },
+    {
+      "id": 1019,
+      "name": "Rakai Airlangga",
+      "age": 44,
+      "intelligence": 68,
+      "sourceRole": "kota",
+      "sourceLocationId": 19,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1020,
+      "name": "Ki Ranu Jaya",
+      "age": 34,
+      "intelligence": 52,
+      "sourceRole": "kota",
+      "sourceLocationId": 20,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1021,
+      "name": "Raden Wira Laksana",
+      "age": 45,
+      "intelligence": 60,
+      "sourceRole": "kota",
+      "sourceLocationId": 21,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1022,
+      "name": "Mpu Dipa",
+      "age": 33,
+      "intelligence": 48,
+      "sourceRole": "kota",
+      "sourceLocationId": 22,
+      "retiredCity": true,
+      "origin": null,
+      "baseBonus": null,
+      "appointmentStatus": "free-candidate"
+    },
+    {
+      "id": 1023,
+      "name": "Ki Madura Jaya",
+      "age": 36,
+      "intelligence": 50,
+      "sourceRole": "kota",
+      "sourceLocationId": 23,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1024,
+      "name": "Rakryan Samudra",
+      "age": 47,
+      "intelligence": 70,
+      "sourceRole": "kota",
+      "sourceLocationId": 24,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1025,
+      "name": "Ki Wening",
+      "age": 37,
+      "intelligence": 55,
+      "sourceRole": "kota",
+      "sourceLocationId": 25,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1026,
+      "name": "Mpu Tanu",
+      "age": 35,
+      "intelligence": 53,
+      "sourceRole": "kota",
+      "sourceLocationId": 26,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1027,
+      "name": "Rakai Jaya",
+      "age": 43,
+      "intelligence": 50,
+      "sourceRole": "kota",
+      "sourceLocationId": 27,
+      "retiredCity": true,
+      "origin": null,
+      "baseBonus": null,
+      "appointmentStatus": "free-candidate"
+    },
+    {
+      "id": 1028,
+      "name": "Raden Pati Wira",
+      "age": 40,
+      "intelligence": 56,
+      "sourceRole": "kota",
+      "sourceLocationId": 28,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1029,
+      "name": "Ki Samodra",
+      "age": 46,
+      "intelligence": 68,
+      "sourceRole": "kota",
+      "sourceLocationId": 29,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1030,
+      "name": "Rakryan Widyatma",
+      "age": 39,
+      "intelligence": 57,
+      "sourceRole": "kota",
+      "sourceLocationId": 30,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1031,
+      "name": "Mpu Candra",
+      "age": 37,
+      "intelligence": 54,
+      "sourceRole": "kota",
+      "sourceLocationId": 31,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1032,
+      "name": "Ki Arga Wira",
+      "age": 34,
+      "intelligence": 49,
+      "sourceRole": "kota",
+      "sourceLocationId": 32,
+      "retiredCity": true,
+      "origin": null,
+      "baseBonus": null,
+      "appointmentStatus": "free-candidate"
+    },
+    {
+      "id": 1033,
+      "name": "Ki Tanu Rasa",
+      "age": 46,
+      "intelligence": 62,
+      "sourceRole": "desa",
+      "sourceLocationId": 1,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1034,
+      "name": "Mpu Ranu",
+      "age": 33,
+      "intelligence": 48,
+      "sourceRole": "desa",
+      "sourceLocationId": 2,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1035,
+      "name": "Ki Giri Pala",
+      "age": 41,
+      "intelligence": 58,
+      "sourceRole": "desa",
+      "sourceLocationId": 3,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1036,
+      "name": "Nyai Tanjung Sari",
+      "age": 39,
+      "intelligence": 55,
+      "sourceRole": "desa",
+      "sourceLocationId": 4,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1037,
+      "name": "Ki Jaya Wungu",
+      "age": 44,
+      "intelligence": 60,
+      "sourceRole": "desa",
+      "sourceLocationId": 5,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1038,
+      "name": "Mpu Sri Candra",
+      "age": 43,
+      "intelligence": 65,
+      "sourceRole": "desa",
+      "sourceLocationId": 6,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1039,
+      "name": "Ki Sura",
+      "age": 36,
+      "intelligence": 52,
+      "sourceRole": "desa",
+      "sourceLocationId": 7,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1040,
+      "name": "Nyai Ratih Pertiwi",
+      "age": 42,
+      "intelligence": 63,
+      "sourceRole": "desa",
+      "sourceLocationId": 8,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1041,
+      "name": "Ki Wira Jaya",
+      "age": 35,
+      "intelligence": 50,
+      "sourceRole": "desa",
+      "sourceLocationId": 9,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1042,
+      "name": "Mpu Danu",
+      "age": 40,
+      "intelligence": 57,
+      "sourceRole": "desa",
+      "sourceLocationId": 10,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1043,
+      "name": "Ki Manggala",
+      "age": 45,
+      "intelligence": 61,
+      "sourceRole": "desa",
+      "sourceLocationId": 11,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1044,
+      "name": "Nyai Sari Padi",
+      "age": 38,
+      "intelligence": 54,
+      "sourceRole": "desa",
+      "sourceLocationId": 12,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1045,
+      "name": "Ki Guna Tama",
+      "age": 41,
+      "intelligence": 59,
+      "sourceRole": "desa",
+      "sourceLocationId": 13,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1046,
+      "name": "Rakai Wana",
+      "age": 47,
+      "intelligence": 64,
+      "sourceRole": "desa",
+      "sourceLocationId": 14,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1047,
+      "name": "Nyai Puspita",
+      "age": 36,
+      "intelligence": 53,
+      "sourceRole": "desa",
+      "sourceLocationId": 15,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1048,
+      "name": "Ki Tunggul",
+      "age": 39,
+      "intelligence": 56,
+      "sourceRole": "desa",
+      "sourceLocationId": 16,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1049,
+      "name": "Mpu Ratri",
+      "age": 44,
+      "intelligence": 66,
+      "sourceRole": "desa",
+      "sourceLocationId": 17,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1050,
+      "name": "Ki Arum",
+      "age": 34,
+      "intelligence": 51,
+      "sourceRole": "desa",
+      "sourceLocationId": 18,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1051,
+      "name": "Raden Manggis",
+      "age": 42,
+      "intelligence": 58,
+      "sourceRole": "desa",
+      "sourceLocationId": 19,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1052,
+      "name": "Ni Luh Sari",
+      "age": 40,
+      "intelligence": 62,
+      "sourceRole": "desa",
+      "sourceLocationId": 20,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1053,
+      "name": "Ki Giri Wana",
+      "age": 37,
+      "intelligence": 55,
+      "sourceRole": "desa",
+      "sourceLocationId": 21,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1054,
+      "name": "Nyai Kencana",
+      "age": 43,
+      "intelligence": 60,
+      "sourceRole": "desa",
+      "sourceLocationId": 22,
+      "retiredCity": false,
+      "origin": null,
+      "baseBonus": null
+    },
+    {
+      "id": 1059,
+      "name": "Rakryan Brama",
+      "age": 38,
+      "intelligence": 65,
+      "sourceRole": "jenderal",
+      "sourceLocationId": null,
+      "retiredCity": false,
+      "origin": "Singasari",
+      "baseBonus": "+7% ATK"
+    },
+    {
+      "id": 1060,
+      "name": "Arya Wira",
+      "age": 32,
+      "intelligence": 55,
+      "sourceRole": "jenderal",
+      "sourceLocationId": null,
+      "retiredCity": false,
+      "origin": "Singasari",
+      "baseBonus": "+10% DEF"
+    },
+    {
+      "id": 1061,
+      "name": "Bhre Tanjung",
+      "age": 40,
+      "intelligence": 85,
+      "sourceRole": "jenderal",
+      "sourceLocationId": null,
+      "retiredCity": false,
+      "origin": "Singasari",
+      "baseBonus": "+9% DEF"
+    },
+    {
+      "id": 1062,
+      "name": "Rakryan Surya",
+      "age": 29,
+      "intelligence": 45,
+      "sourceRole": "jenderal",
+      "sourceLocationId": null,
+      "retiredCity": false,
+      "origin": "Singasari",
+      "baseBonus": "+6% ATK"
+    },
+    {
+      "id": 1063,
+      "name": "Arya Damar",
+      "age": 36,
+      "intelligence": 70,
+      "sourceRole": "jenderal",
+      "sourceLocationId": null,
+      "retiredCity": false,
+      "origin": "Singasari",
+      "baseBonus": "+8% DEF"
+    },
+    {
+      "id": 1064,
+      "name": "Ki Rangga",
+      "age": 34,
+      "intelligence": 55,
+      "sourceRole": "jenderal",
+      "sourceLocationId": null,
+      "retiredCity": false,
+      "origin": "Kadiri",
+      "baseBonus": "+9% ATK"
+    },
+    {
+      "id": 1065,
+      "name": "Rakryan Wisesa",
+      "age": 41,
+      "intelligence": 75,
+      "sourceRole": "jenderal",
+      "sourceLocationId": null,
+      "retiredCity": false,
+      "origin": "Kahuripan",
+      "baseBonus": "+8% ATK"
+    },
+    {
+      "id": 1066,
+      "name": "Dyah Kirana",
+      "age": 30,
+      "intelligence": 40,
+      "sourceRole": "jenderal",
+      "sourceLocationId": null,
+      "retiredCity": false,
+      "origin": "Kahuripan",
+      "baseBonus": "+7% DEF"
+    },
+    {
+      "id": 1067,
+      "name": "Mpu Nala",
+      "age": 37,
+      "intelligence": 65,
+      "sourceRole": "jenderal",
+      "sourceLocationId": null,
+      "retiredCity": false,
+      "origin": "Jenggala",
+      "baseBonus": "+10% ATK"
+    },
+    {
+      "id": 1068,
+      "name": "Rakai Wulung",
+      "age": 42,
+      "intelligence": 45,
+      "sourceRole": "jenderal",
+      "sourceLocationId": null,
+      "retiredCity": false,
+      "origin": "Kalingga",
+      "baseBonus": "+8% DEF"
+    },
+    {
+      "id": 1069,
+      "name": "Arya Mahesa",
+      "age": 35,
+      "intelligence": 85,
+      "sourceRole": "jenderal",
+      "sourceLocationId": null,
+      "retiredCity": false,
+      "origin": "Mataram",
+      "baseBonus": "+12% ATK"
+    },
+    {
+      "id": 1070,
+      "name": "Senapati Jayaningrat",
+      "age": 50,
+      "intelligence": 95,
+      "sourceRole": "jenderal",
+      "sourceLocationId": null,
+      "retiredCity": false,
+      "origin": "Kalingga",
+      "baseBonus": "+11% DEF"
+    }
+  ],
+  "stock": null,
+  "military": null,
+  "agreements": null,
+  "events": null,
+  "geography": null,
+  "workshopPlans": {
+    "5": {
+      "category": "zirah",
+      "itemTier": 2
+    }
+  },
+  "taxPolicy": "tinggi",
+  "taxPolicySetTurn": 1,
+  "diplomacy": {
+    "kingdoms": {
+      "Singasari": {
+        "coinsMilli": 400000
+      },
+      "Kadiri": {
+        "coinsMilli": 360000
+      },
+      "Kanjuruhan": {
+        "coinsMilli": 310000
+      },
+      "Kahuripan": {
+        "coinsMilli": 390000
+      },
+      "Jenggala": {
+        "coinsMilli": 280000
+      },
+      "Mataram": {
+        "coinsMilli": 520000
+      },
+      "Kalingga": {
+        "coinsMilli": 360000
+      }
+    },
+    "relations": {
+      "Kadiri": {
+        "Singasari": 59
+      },
+      "Kanjuruhan": {
+        "Singasari": 57
+      },
+      "Kahuripan": {
+        "Singasari": 60
+      },
+      "Jenggala": {
+        "Singasari": 55
+      },
+      "Mataram": {
+        "Singasari": 56
+      },
+      "Kalingga": {
+        "Singasari": 59
+      }
+    },
+    "lastGiftBonus": {
+      "Kadiri": {
+        "Singasari": 1
+      }
+    },
+    "mission": {
+      "officerId": 1057,
+      "target": "Mataram",
+      "startedTurn": 1
+    },
+    "lastMissionTurn": 0
+  },
+  "decisions": [
+    {
+      "type": "gift",
+      "target": "Kadiri",
+      "amountMilli": 20000
+    },
+    {
+      "type": "mission",
+      "target": "Mataram"
+    },
+    {
+      "type": "workshop",
+      "cityId": 5,
+      "category": "zirah",
+      "itemTier": 2
+    },
+    {
+      "type": "tax-policy",
+      "policy": "tinggi"
+    },
+    {
+      "type": "royal-conversion",
+      "cityId": 6
+    }
+  ]
+}
