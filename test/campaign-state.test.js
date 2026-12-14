@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newCampaignDraft,campaignGift,validateCampaignDraft,saveCampaignDraft,loadCampaignDraft,campaignDraftFromLedger,DRAFT_KEY} from '../src/campaign-state.js';
+import {newCampaignDraft,campaignGift,previewCampaignGift,validateCampaignDraft,saveCampaignDraft,loadCampaignDraft,campaignDraftFromLedger,DRAFT_KEY,LEGACY_DRAFT_KEY} from '../src/campaign-state.js';
 import {initialLedger,recordGift,readLedger} from '../src/diplomatic-ledger.js';
 const store=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),m};};
 test('state parsial terpadu berisi kota, desa, opinion individual, pejabat dan data yang belum diketahui',()=>{
  const s=newCampaignDraft();assert.equal(validateCampaignDraft(s),true);assert.equal(s.turn,1);assert.deepEqual(s.date,{year:1500,month:1});
- assert.equal(s.cities.length,25);assert.equal(s.villages.length,22);assert.equal(s.families.length,13);assert.equal(s.characters.length,4);
+ assert.equal(s.cities.length,25);assert.equal(s.villages.length,22);assert.equal(s.families.length,13);assert.equal(s.characters.length,62);assert.equal(s.characters.find(c=>c.id===1073).name,'Ranggawuni');
  assert.equal(s.cities.find(c=>c.name==='Malang').opinion,62);assert.equal(s.cities.find(c=>c.name==='Batu').opinion,54);
  assert.deepEqual(s.cities.find(c=>c.id===5).profile.buildings,['Kastil','Pasar']);assert.equal(s.cities.find(c=>c.id===5).profile.production,'Tambang Besi T3');
  assert.ok(s.cities.every(c=>c.profile.buildings.length<=3 && c.profile.buildings.every(b=>b!=='Infrastruktur')));
@@ -31,4 +31,16 @@ test('versi, tanggal, saldo, opinion, riwayat dan state tidak dikenal ditolak ta
 test('catatan diplomasi lama bermigrasi tanpa mengubah konsekuensi atau data aslinya',()=>{
  const old=recordGift(recordGift(initialLedger(),'Kadiri',40000),'Mataram',20000),draft=campaignDraftFromLedger(old);
  assert.deepEqual(draft.diplomacy,readLedger(old));assert.equal(draft.decisions.length,2);assert.equal(old.gifts.length,2);
+});
+
+test('pratinjau memakai aturan hadiah yang sama tanpa mengubah state',()=>{
+ const s=newCampaignDraft(),before=structuredClone(s);assert.deepEqual(previewCampaignGift(s,'Kadiri',40000),{amountMilli:40000,bonus:2});assert.deepEqual(s,before);
+ const next=campaignGift(s,'Kadiri',40000);assert.equal(previewCampaignGift(next,'Kadiri',40000).bonus,0);assert.throws(()=>previewCampaignGift(s,'Kadiri',999999));
+});
+test('draft versi satu dimigrasikan dengan aman dan yang lama dipertahankan',()=>{
+ const db=store(),old=campaignGift(newCampaignDraft(),'Kadiri',40000);old.version=1;old.characters=old.characters.filter(c=>c.id<1071);
+ const raw=JSON.stringify(old);db.m.set(LEGACY_DRAFT_KEY,raw);const result=loadCampaignDraft(db);
+ assert.equal(result.version,2);assert.equal(result.characters.length,62);assert.equal(result.diplomacy.kingdoms.Singasari.coinsMilli,380000);
+ assert.equal(db.m.get(LEGACY_DRAFT_KEY),raw);assert.ok(db.m.has(DRAFT_KEY));
+ const bad=store();old.turn=2;bad.m.set(LEGACY_DRAFT_KEY,JSON.stringify(old));assert.throws(()=>loadCampaignDraft(bad));assert.equal(bad.m.has(DRAFT_KEY),false);
 });

@@ -39,6 +39,7 @@ const assert = require('node:assert/strict');
    assert.equal(await page.locator('#scene').evaluate(o=>o.contentDocument.getElementById('royal-pigeon').getAttribute('data-state')),'empty');
    await page.locator('#gift-form select').selectOption('Kadiri');
    await page.locator('#gift-form input').fill('400');
+   assert.match(await page.locator('#gift-preview').textContent(),/Transfer 400\.000 koin.*Opinion Kadiri \+6/);
    await page.locator('#gift-form button').click();
    assert.match(await page.locator('.hud').textContent(),/20\.000/);
    assert.equal(await page.locator('#scene').evaluate(o=>o.contentDocument.getElementById('royal-treasury').getAttribute('data-state')),'empty');
@@ -58,14 +59,14 @@ const assert = require('node:assert/strict');
    assert.match(await page.locator('#panel-content').textContent(),/62/);
    await page.locator('#close').click();
    // Data draft yang rusak tidak menggantikan state yang sedang digunakan.
-   await page.evaluate(()=>{const key='jawa1600.campaign-draft.v1';const s=JSON.parse(localStorage.getItem(key));s.date.month=2;localStorage.setItem(key,JSON.stringify(s));});
+   await page.evaluate(()=>{const key='jawa1600.campaign-draft.v2';const s=JSON.parse(localStorage.getItem(key));s.date.month=2;localStorage.setItem(key,JSON.stringify(s));});
    await page.locator('nav [data-panel="correspondence"]').click();
    await page.getByRole('button',{name:'Muat catatan tersimpan'}).click();
    assert.match(await page.locator('[role=status]').textContent(),/Gagal memuat/);
    assert.match(await page.locator('.hud').textContent(),/20\.000/);
    await page.locator('#close').click();
    // Impor satu kali catatan lama tanpa menghapus data lama.
-   await page.evaluate(()=>{localStorage.removeItem('jawa1600.campaign-draft.v1');localStorage.setItem('jawa1600.partial-diplomatic-ledger.v1',JSON.stringify({version:1,kind:'partial-diplomatic-ledger',turn:1,date:{year:1500,month:1},gifts:[{target:'Kadiri',amountMilli:40000}]}));});
+   await page.evaluate(()=>{localStorage.removeItem('jawa1600.campaign-draft.v2');localStorage.setItem('jawa1600.partial-diplomatic-ledger.v1',JSON.stringify({version:1,kind:'partial-diplomatic-ledger',turn:1,date:{year:1500,month:1},gifts:[{target:'Kadiri',amountMilli:40000}]}));});
    await page.locator('nav [data-panel="correspondence"]').click();
    await page.getByRole('button',{name:'Muat catatan tersimpan'}).click();
    assert.match(await page.locator('.hud').textContent(),/380\.000/);

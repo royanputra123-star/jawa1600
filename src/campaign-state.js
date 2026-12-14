@@ -4,6 +4,7 @@
 import {CITIES} from './cities.js';
 import {VILLAGES} from './villages.js';
 import {CITY_PROFILES} from './city-profiles.js';
+import {FAMILY_ROSTER} from './family-roster.js';
 import {initialLedger, readLedger} from './diplomatic-ledger.js';
 import {giveMoney} from './diplomacy-system.js';
 
@@ -11,16 +12,17 @@ const opinionByCity={1:60,2:52,3:56,5:62,6:54,7:58,9:57,10:61,11:50,12:55,14:48,
 const families=[['Rajasa',68],['Panjalu',66],['Kalingga',64],['Isyana',70],['Syailendra',62],['Sanjaya',63],['Medang',61],['Brawijaya',39],['Amoghapasa',46],['Janggala',34],['Galuh',52],['Tarumanagara',57],['Mangkunegaran',31]];
 const officials=[{id:1055,name:'Mpu Naradipa',role:'Penasihat Utama',age:50,intelligence:67},{id:1056,name:'Rakryan Dharmakara',role:'Hakim Agung',age:48,intelligence:67},{id:1057,name:'Ki Wira Candra',role:'Diplomat',age:43,intelligence:45},{id:1058,name:'Dyah Ganggawati',role:'Bendahara',age:39,intelligence:56}];
 const MAX_DECISIONS=10000;
-export const DRAFT_KEY='jawa1600.campaign-draft.v1';
+export const DRAFT_KEY='jawa1600.campaign-draft.v2';
+export const LEGACY_DRAFT_KEY='jawa1600.campaign-draft.v1';
 
-function base() {
+function base(version=2) {
  return {
-  version:1,kind:'incomplete-campaign-draft',turn:1,date:{year:1500,month:1},status:'incomplete',
+  version,kind:'incomplete-campaign-draft',turn:1,date:{year:1500,month:1},status:'incomplete',
   points:{legitimacy:null,law:null,diplomacy:null},
   cities:CITIES.map(c=>{const profile=CITY_PROFILES.find(p=>p.id===c.id);if(!profile || opinionByCity[c.id]===undefined)throw Error('profil kota tidak lengkap');return {...c,opinion:opinionByCity[c.id],profile:structuredClone(profile)};}),
   villages:VILLAGES.map(v=>({...v})),
   families:families.map(([name,opinion])=>({name,opinion})),
-  characters:structuredClone(officials),
+  characters:structuredClone(version===1 ? officials : [...officials,...FAMILY_ROSTER]),
   // null artinya belum ditranskripsikan, bukan daftar kosong atau angka awal.
   stock:null,military:null,agreements:null,events:null,geography:null,
   diplomacy:readLedger(initialLedger()), decisions:[]
@@ -39,10 +41,10 @@ function equal(a,b){
  const ak=Object.keys(a),bk=Object.keys(b);
  return ak.length===bk.length && ak.every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]));
 }
-export function validateCampaignDraft(state) {
+function validateVersion(state,version) {
  try{
   if(!state || !Array.isArray(state.decisions) || state.decisions.length>MAX_DECISIONS)return false;
-  const expected=base();
+  const expected=base(version);
   for(const d of state.decisions){
    if(!d || typeof d!=='object' || Array.isArray(d) || Object.keys(d).length!==3 || d.type!=='gift' || typeof d.target!=='string' || !Number.isSafeInteger(d.amountMilli) || d.amountMilli<=0)return false;
    applyGift(expected,d.target,d.amountMilli);
@@ -50,9 +52,15 @@ export function validateCampaignDraft(state) {
   return equal(state,expected);
  }catch{return false;}
 }
+export function validateCampaignDraft(state){return validateVersion(state,2);}
 export function campaignGift(state,target,amountMilli){
  if(!validateCampaignDraft(state))throw Error('state kampanye parsial tidak valid');
  const next=structuredClone(state);applyGift(next,target,amountMilli);return next;
+}
+// Pratinjau menggunakan aturan transfer yang sama, tanpa mengubah state.
+export function previewCampaignGift(state,target,amountMilli){
+ const next=campaignGift(state,target,amountMilli);
+ return {amountMilli,bonus:next.diplomacy.relations[target].Singasari-state.diplomacy.relations[target].Singasari};
 }
 export function campaignDraftFromLedger(ledger){
  readLedger(ledger);const draft=base();for(const gift of ledger.gifts)applyGift(draft,gift.target,gift.amountMilli);return draft;
@@ -63,7 +71,14 @@ export function saveCampaignDraft(storage,state){
  storage.setItem(DRAFT_KEY,json);
 }
 export function loadCampaignDraft(storage){
- const raw=storage.getItem(DRAFT_KEY);if(raw===null)return null;
+ let raw=storage.getItem(DRAFT_KEY),legacy=false;
+ if(raw===null){raw=storage.getItem(LEGACY_DRAFT_KEY);legacy=raw!==null;}
+ if(raw===null)return null;
  let state;try{state=JSON.parse(raw);}catch{throw Error('draft rusak: JSON tidak valid');}
+ if(legacy){
+  if(!validateVersion(state,1))throw Error('draft lama rusak atau versi tidak didukung');
+  const migrated=base();for(const d of state.decisions)applyGift(migrated,d.target,d.amountMilli);
+  saveCampaignDraft(storage,migrated);return migrated;
+ }
  if(!validateCampaignDraft(state))throw Error('draft rusak atau versi tidak didukung');return state;
 }
