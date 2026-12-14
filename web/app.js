@@ -87,4 +87,14 @@ async function showMap(){
 function hide(){overlay.hidden=true;content.replaceChildren();lastFocused?.focus?.();}
 close.addEventListener('click',hide);overlay.addEventListener('click',event=>{if(event.target===overlay)hide();});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!overlay.hidden)hide();});
 document.querySelectorAll('nav [data-panel]').forEach(btn=>btn.addEventListener('click',()=>show(btn.dataset.panel)));
-scene.addEventListener('load',()=>{try{refreshHud();const doc=scene.contentDocument;if(!doc?.documentElement)throw Error();doc.documentElement.addEventListener('kingdom:select',event=>show(event.detail.feature));}catch{document.querySelector('#scene-warning').hidden=false;}});
+function initScene(){
+ try{
+  const doc=scene.contentDocument, root=doc?.documentElement;
+  if(!root || root.localName!=='svg')throw Error('SVG belum tersedia');
+  if(root.dataset.appBound==='true')return;
+  root.addEventListener('kingdom:select',event=>show(event.detail.feature));
+  root.dataset.appBound='true';refreshHud();
+ }catch{document.querySelector('#scene-warning').hidden=false;}
+}
+scene.addEventListener('load',initScene);
+if(scene.contentDocument?.readyState==='complete')initScene();
