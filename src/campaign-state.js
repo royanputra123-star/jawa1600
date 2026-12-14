@@ -1,0 +1,69 @@
+// State awal PARSIAL. Ini belum mengaktifkan kampanye/turn: banyak sistem belum diisi.
+// Data kota: revisi h.10–12 dan profil kota h.102–106; wangsa h.115–119;
+// empat pejabat h.16; identitas poligon, stok dan saldo poin belum diada-adakan.
+import {CITIES} from './cities.js';
+import {VILLAGES} from './villages.js';
+import {CITY_PROFILES} from './city-profiles.js';
+import {initialLedger, readLedger} from './diplomatic-ledger.js';
+import {giveMoney} from './diplomacy-system.js';
+
+const opinionByCity={1:60,2:52,3:56,5:62,6:54,7:58,9:57,10:61,11:50,12:55,14:48,15:60,16:58,17:53,19:59,20:51,21:57,23:50,24:62,25:53,26:55,28:51,29:61,30:57,31:52};
+const families=[['Rajasa',68],['Panjalu',66],['Kalingga',64],['Isyana',70],['Syailendra',62],['Sanjaya',63],['Medang',61],['Brawijaya',39],['Amoghapasa',46],['Janggala',34],['Galuh',52],['Tarumanagara',57],['Mangkunegaran',31]];
+const officials=[{id:1055,name:'Mpu Naradipa',role:'Penasihat Utama',age:50,intelligence:67},{id:1056,name:'Rakryan Dharmakara',role:'Hakim Agung',age:48,intelligence:67},{id:1057,name:'Ki Wira Candra',role:'Diplomat',age:43,intelligence:45},{id:1058,name:'Dyah Ganggawati',role:'Bendahara',age:39,intelligence:56}];
+const MAX_DECISIONS=10000;
+export const DRAFT_KEY='jawa1600.campaign-draft.v1';
+
+function base() {
+ return {
+  version:1,kind:'incomplete-campaign-draft',turn:1,date:{year:1500,month:1},status:'incomplete',
+  points:{legitimacy:null,law:null,diplomacy:null},
+  cities:CITIES.map(c=>{const profile=CITY_PROFILES.find(p=>p.id===c.id);if(!profile || opinionByCity[c.id]===undefined)throw Error('profil kota tidak lengkap');return {...c,opinion:opinionByCity[c.id],profile:structuredClone(profile)};}),
+  villages:VILLAGES.map(v=>({...v})),
+  families:families.map(([name,opinion])=>({name,opinion})),
+  characters:structuredClone(officials),
+  // null artinya belum ditranskripsikan, bukan daftar kosong atau angka awal.
+  stock:null,military:null,agreements:null,events:null,geography:null,
+  diplomacy:readLedger(initialLedger()), decisions:[]
+ };
+}
+export function newCampaignDraft(){return base();}
+function applyGift(draft, target, amountMilli) {
+ if(draft.decisions.length>=MAX_DECISIONS)throw Error('batas catatan keputusan tercapai');
+ const out=giveMoney(draft.diplomacy,{sender:'Singasari',target,amountMilli,turn:draft.turn});
+ draft.diplomacy=out.state;draft.decisions.push({type:'gift',target,amountMilli});
+}
+// Structural equality: urutan properti JSON tak memengaruhi validitas.
+function equal(a,b){
+ if(a===b)return true;
+ if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+ const ak=Object.keys(a),bk=Object.keys(b);
+ return ak.length===bk.length && ak.every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]));
+}
+export function validateCampaignDraft(state) {
+ try{
+  if(!state || !Array.isArray(state.decisions) || state.decisions.length>MAX_DECISIONS)return false;
+  const expected=base();
+  for(const d of state.decisions){
+   if(!d || typeof d!=='object' || Array.isArray(d) || Object.keys(d).length!==3 || d.type!=='gift' || typeof d.target!=='string' || !Number.isSafeInteger(d.amountMilli) || d.amountMilli<=0)return false;
+   applyGift(expected,d.target,d.amountMilli);
+  }
+  return equal(state,expected);
+ }catch{return false;}
+}
+export function campaignGift(state,target,amountMilli){
+ if(!validateCampaignDraft(state))throw Error('state kampanye parsial tidak valid');
+ const next=structuredClone(state);applyGift(next,target,amountMilli);return next;
+}
+export function campaignDraftFromLedger(ledger){
+ readLedger(ledger);const draft=base();for(const gift of ledger.gifts)applyGift(draft,gift.target,gift.amountMilli);return draft;
+}
+export function saveCampaignDraft(storage,state){
+ if(!validateCampaignDraft(state))throw Error('state kampanye parsial tidak valid');
+ const json=JSON.stringify(state);if(!validateCampaignDraft(JSON.parse(json)))throw Error('serialisasi state tidak valid');
+ storage.setItem(DRAFT_KEY,json);
+}
+export function loadCampaignDraft(storage){
+ const raw=storage.getItem(DRAFT_KEY);if(raw===null)return null;
+ let state;try{state=JSON.parse(raw);}catch{throw Error('draft rusak: JSON tidak valid');}
+ if(!validateCampaignDraft(state))throw Error('draft rusak atau versi tidak didukung');return state;
+}

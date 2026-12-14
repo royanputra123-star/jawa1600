@@ -45,3 +45,9 @@ Skenario dan state lengkap; sebagian besar sistem ekonomi/pemerintahan, karakter
 ## Irisan UI diplomasi parsial (belum kampanye)
 
 Panel Merpati dapat memulai atau memuat catatan diplomasi terpisah untuk Januari 1500, mengirim hadiah dari kas Singasari ke enam kerajaan, dan menyimpan otomatis setelah validasi. Panel kantong dan HUD mencerminkan saldo catatan; gambar kantong berubah pada 25 koin. Ini **bukan save game**: tanggal tetap, tidak ada turn, event, surat, ekonomi, perang atau kemenangan/kekalahan. Nilai awal hanya dari profil tujuh kerajaan di PDF; validasi memutar ulang transaksi dan menolak tanggal atau data rusak. Tidak ada migrasi otomatis ke save kampanye yang belum ada. Peta dan kepemilikan operasional tetap terkunci.
+
+## State terpadu parsial berikutnya
+
+`src/campaign-state.js` menyatukan draft data kota/desa, profil awal bangunan/produksi kota, Opinion kota/keluarga, empat pejabat dan diplomasi di satu objek, dibaca oleh Buku, Palu, Kantong, Merpati dan HUD. Keputusan hadiah mengubah objek tersebut; save draft terversi memvalidasi keadaan dengan memutar ulang keputusan. Catatan lama dapat diimpor tanpa dihapus. Isi selain yang terdaftar belum lengkap dan ditandai null. Format draft ini belum mendukung turn, event, aturan baru, save kampanye sebenarnya atau state yang berubah di luar hadiah.
+
+`src/campaign-outcome.js` hanya evaluator aturan akhir, belum terintegrasi turn karena pemeriksaan suksesi/kepemilikan dan fase lain belum tersedia. Tidak ada tombol akhir bulan atau klaim bahwa kampanye telah tersedia.
