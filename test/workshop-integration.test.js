@@ -4,12 +4,12 @@ import {newCampaignDraft,campaignGift,campaignMission,campaignWorkshopPlan,saveC
 import {equipmentSpec} from '../src/industry-system.js';
 const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),m};};
 // Rekonstruksi format sebelum v6; sumber fixtures lama tetap diuji.
-function toPreV6(s){delete s.taxPolicy;delete s.taxPolicySetTurn;s.points={legitimacy:null,law:null,diplomacy:null};for(const c of s.characters){delete c.alive;delete c.imprisoned;delete c.appointmentStatus;}return s;}
+function toPreV6(s){s.stock=null;delete s.taxPolicy;delete s.taxPolicySetTurn;s.points={legitimacy:null,law:null,diplomacy:null};for(const c of s.characters){delete c.alive;delete c.imprisoned;delete c.appointmentStatus;}return s;}
 test('pilihan bengkel Malang bersama keputusan diplomasi bertahan saat save/load dan memakai resep yang ditampilkan',()=>{
  const base=newCampaignDraft();let state=campaignGift(base,'Kadiri',20000);state=campaignMission(state,'Mataram');state=campaignWorkshopPlan(state,5,'zirah',2);
  assert.equal(base.workshopPlans[5],undefined);assert.deepEqual(state.workshopPlans[5],{category:'zirah',itemTier:2});
  assert.deepEqual(equipmentSpec({...state.workshopPlans[5],workshopTier:1}),{capacity:30,recipe:{iron:2,coal:1}});
- assert.equal(state.stock,null);assert.equal(state.diplomacy.kingdoms.Singasari.coinsMilli,400000);
+ assert.deepEqual(state.stock.workshops[5],{iron:1000,coal:200,senjata:[0,0,0],zirah:[0,0,0]});assert.equal(state.diplomacy.kingdoms.Singasari.coinsMilli,400000);
  assert.throws(()=>campaignWorkshopPlan(state,11,'senjata',1));assert.throws(()=>campaignWorkshopPlan(state,5,'meriam',1));assert.throws(()=>campaignWorkshopPlan(state,5,'senjata',4));
  const db=storage();saveCampaignDraft(db,state);assert.deepEqual(loadCampaignDraft(db),state);
  const bad=structuredClone(state);bad.workshopPlans[5].itemTier=3;assert.throws(()=>saveCampaignDraft(db,bad));assert.deepEqual(loadCampaignDraft(db),state);
@@ -17,7 +17,7 @@ test('pilihan bengkel Malang bersama keputusan diplomasi bertahan saat save/load
 test('migrasi v4 mempertahankan hadiah dan misi tanpa menghapus save lama',()=>{
  let old=campaignMission(campaignGift(newCampaignDraft(),'Kadiri',20000),'Mataram');toPreV6(old);old.version=4;delete old.workshopPlans;
  const db=storage(),raw=JSON.stringify(old);db.m.set(V4_DRAFT_KEY,raw);const result=loadCampaignDraft(db);
- assert.equal(result.version,7);assert.deepEqual(result.workshopPlans,{});assert.equal(result.diplomacy.mission.target,'Mataram');
+ assert.equal(result.version,8);assert.deepEqual(result.workshopPlans,{});assert.equal(result.diplomacy.mission.target,'Mataram');
  assert.equal(result.diplomacy.kingdoms.Singasari.coinsMilli,400000);assert.equal(db.m.get(V4_DRAFT_KEY),raw);assert.ok(db.m.has(DRAFT_KEY));
 });
 
@@ -39,7 +39,7 @@ test('migrasi v5 riil mempertahankan seluruh keputusan dan menambah nilai awal d
  const {V5_DRAFT_KEY}=await import('../src/campaign-state.js');
  const raw=readFileSync(new URL('./fixtures/draft-v5.json',import.meta.url),'utf8'),db=storage();
  db.m.set(V5_DRAFT_KEY,raw);const next=loadCampaignDraft(db);
- assert.equal(next.version,7);assert.deepEqual(next.points,{legitimacy:25,law:25,diplomacy:25});
+ assert.equal(next.version,8);assert.deepEqual(next.points,{legitimacy:25,law:25,diplomacy:25});
  assert.deepEqual(next.decisions,JSON.parse(raw).decisions);
  assert.deepEqual(next.workshopPlans[5],{category:'zirah',itemTier:2});
  assert.equal(next.diplomacy.mission.target,'Mataram');assert.equal(next.diplomacy.kingdoms.Singasari.coinsMilli,400000);
@@ -55,7 +55,7 @@ test('cadangan v5 dapat dipulihkan setelah migrasi tanpa mengubah sumber',async(
  const {V5_BACKUP_DRAFT_KEY}=await import('../src/campaign-state.js');
  const raw=readFileSync(new URL('./fixtures/draft-v5.json',import.meta.url),'utf8'),db=storage();
  db.m.set(V5_BACKUP_DRAFT_KEY,raw);const restored=restoreCampaignDraft(db);
- assert.equal(restored.version,7);assert.deepEqual(restored.workshopPlans[5],{category:'zirah',itemTier:2});
+ assert.equal(restored.version,8);assert.deepEqual(restored.workshopPlans[5],{category:'zirah',itemTier:2});
  assert.equal(db.m.get(V5_BACKUP_DRAFT_KEY),raw);assert.deepEqual(loadCampaignDraft(db),restored);
  const previous=db.m.get(DRAFT_KEY);db.m.set(V5_BACKUP_DRAFT_KEY,'{');assert.throws(()=>restoreCampaignDraft(db));assert.equal(db.m.get(DRAFT_KEY),previous);
 });

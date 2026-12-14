@@ -28,6 +28,13 @@ function cityTaxExact(city,active,buildingIds,policyBp){
  modifier=modifier+10000n;if(modifier<0n)modifier=0n;
  return frac(BigInt(city.npdMilli)*modifier*BigInt(city.sharePercent),1000000n);
 }
+// Prakiraan pajak kota murni memakai rumus yang sama dengan prototipe bulanan.
+// Pemanggil bertanggung jawab atas legalitas pemilik, modifier dan status operasi.
+export function estimateCityTax({city,activeBuildingIds,taxPolicy=null}) {
+ if(!Array.isArray(activeBuildingIds)||activeBuildingIds.some(id=>typeof id!=='string'||!id)||new Set(activeBuildingIds).size!==activeBuildingIds.length)throw Error('bangunan aktif tidak valid');
+ const ids=new Set(activeBuildingIds);
+ return obj(cityTaxExact(city,ids,ids,taxPolicy===null?0:taxPolicyRule(taxPolicy).taxModifierBp));
+}
 // Pembayaran diuji dengan prakiraan pajak tiap himpunan bangunan aktif;
 // jika kas tidak cukup, turunkan prioritas, hitung ulang pajak, lalu produksi
 // hanya bangunan yang mampu beroperasi. Semua hasil dikomit sekaligus.

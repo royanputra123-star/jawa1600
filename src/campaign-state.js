@@ -16,8 +16,10 @@ const opinionByCity={1:60,2:52,3:56,5:62,6:54,7:58,9:57,10:61,11:50,12:55,14:48,
 const families=[['Rajasa',68],['Panjalu',66],['Kalingga',64],['Isyana',70],['Syailendra',62],['Sanjaya',63],['Medang',61],['Brawijaya',39],['Amoghapasa',46],['Janggala',34],['Galuh',52],['Tarumanagara',57],['Mangkunegaran',31]];
 const officials=[{id:1055,name:'Mpu Naradipa',role:'Penasihat Utama',age:50,intelligence:67},{id:1056,name:'Rakryan Dharmakara',role:'Hakim Agung',age:48,intelligence:67},{id:1057,name:'Ki Wira Candra',role:'Diplomat',age:43,intelligence:45},{id:1058,name:'Dyah Ganggawati',role:'Bendahara',age:39,intelligence:56}];
 const MAX_DECISIONS=10000;
-export const DRAFT_KEY='jawa1600.campaign-draft.v7';
-export const BACKUP_DRAFT_KEY='jawa1600.campaign-draft.v7.backup';
+export const DRAFT_KEY='jawa1600.campaign-draft.v8';
+export const BACKUP_DRAFT_KEY='jawa1600.campaign-draft.v8.backup';
+export const V7_DRAFT_KEY='jawa1600.campaign-draft.v7';
+export const V7_BACKUP_DRAFT_KEY='jawa1600.campaign-draft.v7.backup';
 export const V6_DRAFT_KEY='jawa1600.campaign-draft.v6';
 export const V6_BACKUP_DRAFT_KEY='jawa1600.campaign-draft.v6.backup';
 export const V5_DRAFT_KEY='jawa1600.campaign-draft.v5';
@@ -27,7 +29,7 @@ export const V3_DRAFT_KEY='jawa1600.campaign-draft.v3';
 export const PREVIOUS_DRAFT_KEY='jawa1600.campaign-draft.v2';
 export const LEGACY_DRAFT_KEY='jawa1600.campaign-draft.v1';
 
-function base(version=7) {
+function base(version=8) {
  return {
   version,kind:'incomplete-campaign-draft',turn:1,date:{year:1500,month:1},status:'incomplete',
   points:version>=6?{legitimacy:25,law:25,diplomacy:25}:{legitimacy:null,law:null,diplomacy:null},
@@ -36,7 +38,9 @@ function base(version=7) {
   families:families.map(([name,opinion])=>({name,opinion})),
   characters:structuredClone(version===1 ? officials : [...officials,...FAMILY_ROSTER,...(version>=4?OFFICE_ROSTER:[])]).map(c=>version>=6 && c.id>=1055 && c.id<=1058?{...c,alive:true,imprisoned:false}:version>=6 && c.retiredCity?{...c,appointmentStatus:'free-candidate'}:c),
   // null artinya belum ditranskripsikan, bukan daftar kosong atau angka awal.
-  stock:null,military:null,agreements:null,events:null,geography:null,
+  // Hanya stok bengkel Malang adalah asumsi playtest; stok lain belum diketahui.
+  stock:version>=8?{playtest:true,workshops:{5:{iron:1000,coal:200,senjata:[0,0,0],zirah:[0,0,0]}}}:null,
+  military:null,agreements:null,events:null,geography:null,
   ...(version>=5?{workshopPlans:{}}:{}),
   ...(version>=7?{taxPolicy:null,taxPolicySetTurn:null}:{}),
   diplomacy:{...readLedger(initialLedger()),...(version>=3?{mission:null,lastMissionTurn:0}:{})}, decisions:[]
@@ -113,7 +117,7 @@ function validateVersion(state,version) {
   return equal(state,expected);
  }catch{return false;}
 }
-export function validateCampaignDraft(state){return validateVersion(state,7);}
+export function validateCampaignDraft(state){return validateVersion(state,8);}
 export function campaignGift(state,target,amountMilli){
  if(!validateCampaignDraft(state))throw Error('state kampanye parsial tidak valid');
  const next=structuredClone(state);applyGift(next,target,amountMilli);return next;
@@ -160,11 +164,14 @@ function migrateDraft(state, version){
   if(d.type==='gift')applyGift(migrated,d.target,d.amountMilli);
   else if(d.type==='mission')applyMission(migrated,d.target);
   else if(d.type==='workshop')applyWorkshopPlan(migrated,d.cityId,d.category,d.itemTier);
+  else if(d.type==='tax-policy')applyTaxPolicy(migrated,d.policy);
+  else if(d.type==='royal-conversion')applyRoyalConversion(migrated,d.cityId);
  }
  return migrated;
 }
 export function restoreCampaignDraft(storage){
  let raw=storage.getItem(BACKUP_DRAFT_KEY),legacy=0;
+ if(raw===null){raw=storage.getItem(V7_BACKUP_DRAFT_KEY);if(raw!==null)legacy=7;}
  if(raw===null){raw=storage.getItem(V6_BACKUP_DRAFT_KEY);if(raw!==null)legacy=6;}
  if(raw===null){raw=storage.getItem(V5_BACKUP_DRAFT_KEY);if(raw!==null)legacy=5;}
  if(raw===null)throw Error('tidak ada cadangan');
@@ -176,6 +183,7 @@ export function restoreCampaignDraft(storage){
 }
 export function loadCampaignDraft(storage){
  let raw=storage.getItem(DRAFT_KEY),legacy=0;
+ if(raw===null){raw=storage.getItem(V7_DRAFT_KEY);if(raw!==null)legacy=7;}
  if(raw===null){raw=storage.getItem(V6_DRAFT_KEY);if(raw!==null)legacy=6;}
  if(raw===null){raw=storage.getItem(V5_DRAFT_KEY);if(raw!==null)legacy=5;}
  if(raw===null){raw=storage.getItem(V4_DRAFT_KEY);if(raw!==null)legacy=4;}
