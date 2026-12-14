@@ -1,0 +1,31 @@
+// Profil awal h.102–106, setelah revisi h.10–12: tujuh kota dihapus,
+// Infrastruktur dihapus, Perpustakaan/Akademia menjadi satu jenis.
+// Ini daftar profil, belum sistem konstruksi/produksi atau persediaan stok.
+const rows=[
+ [1,['Pasar','Perpustakaan/Akademia'],'Sawah Beras T2',null],
+ [2,['Kastil','Pasar'],'Hutan Kayu T1',null],
+ [3,['Perpustakaan/Akademia'],'Kebun Herbal T1','Rumah Herbal T1'],
+ [5,['Kastil','Pasar'],'Tambang Besi T3','Bengkel Senjata T1'],
+ [6,['Kastil','Perpustakaan/Akademia'],'Peternakan Wol T1','Rumah Pemintal T1'],
+ [7,['Pasar','Arena'],'Sawah Tebu T1','Pabrik Gula T1'],
+ [9,['Pasar','Benteng'],'Rumah Pemintal Sutera T2',null],
+ [10,['Pasar','Kastil'],'Sawah Beras T2','Pabrik Tuak T1'],
+ [11,['Kastil'],'Tambang Besi T1','Bengkel Senjata T1'],
+ [12,['Pasar'],'Sawah Tebu T1','Pabrik Gula T1'],
+ [14,['Pasar','Kastil'],'Sawah Jagung T1','Pabrik Alkohol T1'],
+ [15,['Pasar','Benteng'],'Peternakan Daging T2',null],
+ [16,['Pasar','Perpustakaan/Akademia'],'Pabrik Dupa T1',null],
+ [17,['Kastil'],'Sawah Beras T1',null],
+ [19,['Pasar','Kastil'],'Sawah Beras T2','Pabrik Tuak T1'],
+ [20,['Kastil','Pasar'],'Peternakan Daging T1',null],
+ [21,['Pasar','Benteng'],'Pabrik Kertas T1',null],
+ [23,['Kastil'],'Sawah Jagung T1','Pabrik Alkohol T1'],
+ [24,['Pasar','Benteng'],'Tambang Batu T2',null],
+ [25,['Pasar','Kastil'],'Sawah Beras T1',null],
+ [26,['Perpustakaan/Akademia'],'Tambang Batu Bara T1',null],
+ [28,['Pasar'],'Sawah Tebu T1','Pabrik Gula T1'],
+ [29,['Pasar','Kastil','Benteng'],'Hutan Kayu T2',null],
+ [30,['Pasar'],'Sawah Beras T1',null],
+ [31,['Kastil','Perpustakaan/Akademia'],'Peternakan Wol T1','Rumah Pemintal T1'],
+];
+export const CITY_PROFILES=Object.freeze(rows.map(([id,buildings,production,industry])=>Object.freeze({id,buildings:Object.freeze(buildings),production,industry})));
