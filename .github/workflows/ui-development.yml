@@ -1,0 +1,21 @@
+name: UI development tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - name: Test offline assets and navigation
+        run: |
+          python -m http.server 8765 --bind 127.0.0.1 &
+          node tools/check-ui.cjs

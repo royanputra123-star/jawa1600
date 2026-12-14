@@ -29,3 +29,5 @@ Nomor halaman di sini adalah **halaman fisik PDF**, bukan nomor halaman yang dic
 - Peta 47 wilayah memiliki jenis dan graf darat, tetapi tidak memiliki pemetaan identitas ke tabel kanonis. `region-mapping-template.csv` dibiarkan kosong pada kolom identitas; jenis yang sudah ada hanya label dari JSON peta. Pemetaan dan operasi yang belum diverifikasi tidak diaktifkan (revisi h. 109).
 - Dalam kalkulasi perlengkapan dengan lebih banyak blok tier campuran daripada jumlah blok prajurit, sumber tidak menetapkan prioritas otomatis. Implementasi menolak input ambigu sampai pemanggil memberi alokasi yang eksplisit (sumber h. 127 dan 135).
 - Android saat ini adalah pembaca data pengembangan, bukan game atau release final. Build release pengujian ditandatangani dengan kunci sementara dari workflow dan tidak boleh dianggap tanda tangan produksi.
+
+- Sumber lama h.110 mencantumkan rute laut Surabaya–Tuban, Surabaya–Bangkalan, Denpasar–Banyuwangi, dan Semarang–Tegal. Rute-rute ini dicatat sebagai kandidat, bukan edge aktif: revisi h.109 mensyaratkan pemetaan poligon dan verifikasi daerah pesisir/pelabuhan.

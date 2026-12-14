@@ -30,6 +30,7 @@ async function showMap(){
  let map;
  try {const response=await fetch('../assets/map/wilayah_47.json');if(!response.ok)throw Error('file tidak dapat dimuat');map=await response.json();const errors=validateMap(map);if(errors.length)throw Error(errors.join('; '));}
  catch(err){info.textContent='Peta tidak dapat dimuat: '+err.message;return;}
+ if(!mapObject.isConnected)return;
  const byId=new Map(map.regions.map(r=>[r.id,r]));
  function init(){
   const svg=mapObject.contentDocument?.documentElement;if(!svg){info.textContent='Gambar peta tidak dapat dibuka.';return;}
