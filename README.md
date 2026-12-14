@@ -27,4 +27,4 @@ Data dasar 25 kota dan 22 desa; fungsi murni kalender, Opinion, peluang/cooldown
 
 ## Android pengembangan
 
-Workflow `Android development APK (bukan rilis game)` membangun dan memverifikasi tanda tangan APK debug dan release-uji sebagai artefak Actions bila sukses. APK release-uji memakai kunci sementara berbeda setiap build: tidak cocok untuk produksi atau upgrade berkelanjutan. Tampilan hanya pembaca data/peta; tidak ada Save Game atau kampanye. Emulator/perangkat belum diuji.
+Workflow `Android development APK (bukan rilis game)` membangun dan memverifikasi tanda tangan APK debug dan release-uji sebagai artefak Actions bila sukses. APK release-uji memakai kunci sementara berbeda setiap build: tidak cocok untuk produksi atau upgrade berkelanjutan. Tampilan hanya pembaca data/peta; tidak ada Save Game atau kampanye. Emulator/perangkat belum diuji: runner uji tidak menyediakan KVM; lihat status pengembangan.

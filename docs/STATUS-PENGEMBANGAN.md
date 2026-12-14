@@ -33,3 +33,9 @@ Skenario dan state lengkap; sebagian besar sistem ekonomi/pemerintahan, karakter
 - Perhitungan perlengkapan menolak alokasi tier campuran yang melebihi kapasitas blok; sumber tidak menjelaskan prioritas pengalokasian otomatis.
 - Kunci release di workflow sementara/khusus pengujian, dibuat ulang setiap build; APK tidak dapat digunakan sebagai release produksi atau dijamin bisa memperbarui versi sebelumnya.
 - Android belum diuji di emulator/perangkat; pengujian build/artefak tidak menggantikan uji pemasangan, sentuhan, penyimpanan, atau offline.
+
+## Hasil build pengembangan
+
+- GitHub Actions run `49206249979` berhasil membangun debug dan release-uji, memeriksa file aset di APK dan memverifikasi tanda tangannya. Kedua APK adalah pembaca data parsial, **bukan game lengkap**. Artefak Actions memiliki masa simpan terbatas.
+- Browser Chromium pada run `49206550208` lulus pemeriksaan lima grup SVG/tombol, pemilihan wilayah dan zoom pada viewport portrait dan landscape. Ini bukan pengujian layar Android.
+- Percobaan emulator pada run `49206526303` berhenti pada pemeriksaan virtualisasi sebelum emulator atau APK dijalankan karena KVM tidak tersedia. APK belum diuji pada perangkat/emulator. Workflow sekarang melaporkan emulator dilewati apabila KVM tidak tersedia.
