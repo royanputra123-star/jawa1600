@@ -1,0 +1,25 @@
+# Keputusan dan kontradiksi — audit awal, belum lengkap
+
+Nomor halaman di sini adalah **halaman fisik PDF**, bukan nomor halaman yang dicetak di naskah lama. Sumber: [`docs/konsep-kerajaan-jawa.pdf`](docs/konsep-kerajaan-jawa.pdf). Bagian revisi mengesampingkan naskah lama bila bertentangan (h. 1). Ini bukan daftar lengkap seluruh konflik dokumen: transkripsi dan penelaahan rinci 141 halaman belum selesai.
+
+| Pokok | Konflik / keputusan | Acuan | Status |
+|---|---|---|---|
+| Waktu dan akhir | Jan 1500–Des 1600, 1.212 turn; menguasai empat ibu kota bukan syarat kemenangan. Kalah: tidak punya kota legal selama lima turn atau tidak ada pewaris/wali sah setelah suksesi. | Revisi h. 13; mengesampingkan kemenangan lama | Konversi tanggal diuji; kondisi menang/kalah dan urutan turn belum dibuat. |
+| Kota | Hapus ID 4, 8, 13, 18, 22, 27, 32 dan status koloni; 25 kota, 8/10/7, NPD 456, bagian raja 336,40. ID tidak dipakai ulang. Total PPR 386,40 termasuk 22 desa hanya bersifat sementara. | Revisi h. 10–12 mengganti tabel lama h. 133–134 | Tabel inti dan agregat kota diuji; profil karakter/bangunan dan administrasi belum dibuat. |
+| Desa | Pertahankan 22 desa beserta induk; pajak dasar 50. Jangan menciptakan jumlah, penghasilan, rute atau pemilik baru dari bentuk peta semata. | Revisi h. 11, 109; sumber h. 134–135 §22.2.4 | Tabel inti desa dan induk diuji, data kepala/karakter belum lengkap. |
+| Perpustakaan dan Akademia | Satu bangunan gabungan, satu slot, bukan dua; biaya 600 dan 1,0/turn adalah keputusan integrasi playtest, bukan klaim angka sumber. | Revisi h. 10 §1.1 | Belum diimplementasikan. |
+| Infrastruktur | Dihapus dari katalog, antrean dan rumus meski asetnya ada; migrasi save lama punya aturan pengembalian tersendiri. | Revisi h. 10 §1.1 | Belum ada katalog/migrasi; file resmi tetap dipertahankan. |
+| Pajak kota | Modifier aditif dan bagian raja sekali; contoh Malang 46,080 menggantikan 47,880; Batu 4,4275 bukan 4,44675. | Revisi h. 10; sumber h. 134 §22.2.2–3 | Fungsi murni diuji pada dua contoh; validasi seluruh sumber modifier dan integrasi belum dibuat. |
+| Opinion dan pemberontakan | Nilai kota/keluarga individual; rata-rata hanya untuk bar. Pita risiko 100/50/30/20/10/5/1%, cooldown t+1 sampai t+18, cek lagi t+19. Desa bukan roll rakyat independen. | Revisi h. 25–26 | Fungsi peluang dan cooldown diuji; undian acak, perubahan kendali, pasukan, resolusi dan simulasi belum dibuat. |
+| Event | Satu kartu naratif per turn, bukan dua; pada turn 781 hanya satu WB-01–04 yang valid dan empat kekuatan hadir secara sistemik. Pool kosong memakai Laporan Perbekalan sebagaimana revisi. | Revisi h. 37, 61–63 | Belum diimplementasikan; katalog event dan rantai lengkap perlu ditranskripsi serta diuji. |
+| Transfer diplomatik | Kelipatan 0,001; biaya tidak melebihi kas, bonus terarah maksimal 6; bonus standar tidak ditumpuk dengan bonus bantuan krisis. | Revisi h. 121 §5.1 | Fungsi transfer murni untuk kasus standar diuji; bantuan krisis, prasyarat hubungan/status dan penyimpanan per penerima belum dibuat. Interpretasi sementara: transfer dengan bonus 0 tidak memulai cooldown, dan turn t+5 boleh menerima bonus lagi; frasa “sekali per 5 turn” perlu konfirmasi pemilik desain. |
+| Peta dan gerak | SVG yang kini ditemukan berbeda dari keadaan saat PDF ditulis, tetapi hanya bentuk pulau: belum ada batas administratif, penanda atau graf. Satu edge per turn, aliansi bukan akses otomatis. Jangan mengarang graf/laut. | Revisi h. 109, 126; pemeriksaan `assets/map/map.svg` | Fungsi validasi satu edge menggunakan graf yang diberikan saja; sistem gerak, izin dan rute belum dibuat. Koordinat/batas/jalur perlu data dari pemilik. |
+| Main Game View | PDF h. 123 menyebut aset belum diterima, tetapi repository kini memiliki JPG latar, objek RGBA, dan SVG layout dengan objek terpisah. Gunakan aset tersebut, bukan gambar ulang. Nama file kantong kosong menyebut 20; instruksi pengguna dan SVG menyatakan ambang 25. | Revisi h. 123; permintaan pengguna; `main-game-view-final-layout.svg` | Ambang 25 ditetapkan untuk implementasi nantinya; integrasi interaktif dan pengecekan visual belum dibuat. |
+| Kayu T4 | Sumber menyatakan 8,0 koin/turn + 800 Kayu, mencatat kemungkinan 0,8. Jangan mengganti diam-diam. | Revisi h. 141 dan sumber h. 140 | Belum diimplementasikan; perlu konfirmasi/playtest. |
+| Harga placeholder | Harga Pasar/Benteng/Arena adalah placeholder playtest; jangan memperlakukannya sebagai angka final yang terverifikasi. | Sumber h. 33–34, revisi h. 141 | Belum diimplementasikan. |
+
+## Masalah yang belum diputuskan
+
+- Angka dan efek lain yang bertentangan dalam naskah lama masih memerlukan audit sistematis seluruh tabel, karakter dan event. Jangan menyimpulkan daftar di atas sudah lengkap.
+- Semua wilayah, batas, posisi kota/desa, kepemilikan awal di peta, pesisir dan edge laut harus diverifikasi. Dokumen revisi h. 109 mensyaratkan permintaan koordinat atau persetujuan jika peta tidak cukup.
+- Ketepatan visual overlay dan apakah latar sudah bersih dari objek ganda harus diuji di aplikasi yang sesungguhnya; keberadaan file bukan bukti integrasi UI.
