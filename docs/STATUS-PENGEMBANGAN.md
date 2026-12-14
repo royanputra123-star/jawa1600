@@ -57,3 +57,7 @@ Draft v2 menambahkan 58 anggota wangsa dari roster sumber (total 62 karakter ter
 Draft v3 menghubungkan penugasan/pemanggilan diplomat di Merpati dengan objek state dan save; status juga terlihat di Buku. Efek +1 pada fase 8 dan pencegahan pemrosesan ganda diuji pada skenario terisolasi dengan fase lain berupa stub. **Efek itu belum terjadi dalam aplikasi** karena pergantian turn belum diaktifkan; status hidup/bebas awal merupakan asumsi dijelaskan di `DECISIONS.md`.
 
 Draft v4 menambahkan 66 profil karakter sumber (32 pemimpin kota, 22 kepala desa, 12 jenderal) ke 62 yang sudah ada; total 128 ID unik. Tujuh referensi kota yang dihapus hanya metadata historis, bukan wilayah aktif. Pengangkatan, kelayakan wangsa, status hidup/penjara dan penempatan pasukan belum terhubung. Migrasi draft v3 mempertahankan keputusan misi dan hadiah.
+
+## Draft v6: keputusan nilai awal (belum kampanye)
+
+Keputusan pengguna menetapkan tiga poin awal Singasari masing-masing 25, empat pejabat awal hidup dan bebas, serta tujuh mantan pemimpin kota yang dihapus menjadi kandidat bebas. Nilai/status ini tersimpan pada draft, tampil di HUD/Buku/Palu, dan draft v1–v5 divalidasi serta dimigrasikan dengan replay; cadangan v5 dapat dipulihkan tanpa menghapus aslinya. Aksi poin, pengangkatan, suksesi, stok, dan turn belum tersedia. Berbagai keputusan baru lain dicatat di `DECISIONS.md` dan **belum** berarti mekanismenya sudah aktif.
