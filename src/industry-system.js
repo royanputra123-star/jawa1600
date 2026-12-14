@@ -15,3 +15,21 @@ export function produceEquipment({category,itemTier,workshopTier,stock}) {
   const amount=Math.min(capacity, Math.floor(stock.iron/recipe.iron), recipe.coal ? Math.floor(stock.coal/recipe.coal) : capacity);
   return {amount,stock:{...stock,iron:stock.iron-amount*recipe.iron,coal:stock.coal-amount*recipe.coal}};
 }
+
+// Fase produksi murni untuk satu bengkel. Pemanggil harus lebih dulu menentukan
+// apakah bangunan beroperasi dan bagaimana biaya operasinya dibayar; fungsi ini
+// tidak mengubah kas dan belum terhubung ke siklus kampanye.
+export function processWorkshopProduction({turn,workshop,stock}) {
+  if(!Number.isInteger(turn)||turn<1||turn>1212||!workshop||typeof workshop!=='object'||typeof workshop.active!=='boolean')throw new RangeError('turn atau bengkel tidak valid');
+  const {category,itemTier,workshopTier,lastProcessedTurn}=workshop;
+  equipmentSpec({category,itemTier,workshopTier});
+  if(lastProcessedTurn!==null && (!Number.isInteger(lastProcessedTurn)||lastProcessedTurn<1||lastProcessedTurn>=turn))throw new RangeError('bengkel sudah diproses atau riwayat tidak valid');
+  if(!stock || !Array.isArray(stock.senjata) || !Array.isArray(stock.zirah) || stock.senjata.length!==3 || stock.zirah.length!==3 || [...stock.senjata,...stock.zirah].some(n=>!Number.isSafeInteger(n)||n<0))throw new RangeError('stok perlengkapan tidak valid');
+  // produceEquipment memvalidasi besi dan batu bara bahkan saat operasi mati.
+  const produced=produceEquipment({category,itemTier,workshopTier,stock});
+  const amount=workshop.active?produced.amount:0;
+  const nextStock=structuredClone(workshop.active?produced.stock:stock);
+  if(!Number.isSafeInteger(nextStock[category][itemTier-1]+amount))throw new RangeError('stok hasil terlalu besar');
+  nextStock[category][itemTier-1]+=amount;
+  return {workshop:{...workshop,lastProcessedTurn:turn},stock:nextStock,amount};
+}

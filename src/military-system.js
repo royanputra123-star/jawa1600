@@ -2,25 +2,33 @@
 function nonNegativeInteger(n, label) {
   if (!Number.isSafeInteger(n) || n < 0) throw new RangeError(`${label} tidak valid`);
 }
-function equipmentBonus(units, blocks) {
+// Keputusan desain: alokasikan blok lengkap T3, lalu T2, lalu T1.
+// units adalah jumlah barang masing-masing tingkat, bukan jumlah blok.
+export function allocateEquipmentBlocks(units, troopBlocks) {
   if (!Array.isArray(units) || units.length !== 3) throw new TypeError('perlengkapan harus [T1,T2,T3]');
-  units.forEach((x)=>nonNegativeInteger(x,'jumlah perlengkapan'));
-  const counts=units.map(x=>Math.floor(x/1000));
-  // Bila blok lengkap melebihi kapasitas dan tingkatnya beragam, sumber tidak
-  // menentukan prioritas. Tolak agar pemanggil memilih alokasi eksplisit.
-  const activeTiers=counts.filter(x=>x>0).length;
-  if (activeTiers>1 && counts.reduce((a,b)=>a+b,0)>blocks) throw new Error('alokasi tingkat perlengkapan ambigu');
-  return activeTiers===1
-    ? counts.reduce((sum,count,i)=>sum+Math.min(count,blocks)*(i+1),0)
-    : counts.reduce((sum,count,i)=>sum+count*(i+1),0);
+  units.forEach(x=>nonNegativeInteger(x,'jumlah perlengkapan'));
+  nonNegativeInteger(troopBlocks,'blok prajurit');
+  if (troopBlocks>10) throw new RangeError('maksimal 10 blok per slot');
+  let remaining=troopBlocks;
+  const active=[0,0,0];
+  for (let i=2;i>=0;i--) {
+    active[i]=Math.min(remaining,Math.floor(units[i]/1000));
+    remaining-=active[i];
+  }
+  return {active,unarmedBlocks:remaining,bonus:active.reduce((sum,n,i)=>sum+n*(i+1),0)};
 }
-export function slotStats({troops, weapons, armour, attackBonusPercent=0, defenseBonusPercent=0}) {
+// Rincian untuk UI/caller; tidak mengubah stok maupun mengalokasikan barang permanen.
+export function slotEquipmentDetails({troops,weapons,armour}) {
   nonNegativeInteger(troops,'prajurit');
   if (troops>10000) throw new RangeError('maksimal 10.000 prajurit per slot');
-  for(const x of [attackBonusPercent,defenseBonusPercent]) if(!Number.isFinite(x)||x<0) throw new RangeError('bonus tidak valid');
   const blocks=Math.floor(troops/1000);
-  const baseAtk=20*blocks+equipmentBonus(weapons,blocks);
-  const baseDef=15*blocks+equipmentBonus(armour,blocks);
+  return {blocks,weapons:allocateEquipmentBlocks(weapons,blocks),armour:allocateEquipmentBlocks(armour,blocks)};
+}
+export function slotStats({troops, weapons, armour, attackBonusPercent=0, defenseBonusPercent=0}) {
+  for(const x of [attackBonusPercent,defenseBonusPercent]) if(!Number.isFinite(x)||x<0) throw new RangeError('bonus tidak valid');
+  const {blocks,weapons:weaponAllocation,armour:armourAllocation}=slotEquipmentDetails({troops,weapons,armour});
+  const baseAtk=20*blocks+weaponAllocation.bonus;
+  const baseDef=15*blocks+armourAllocation.bonus;
   return {baseAtk,baseDef,atk:Math.floor(baseAtk*(100+Math.min(40,attackBonusPercent))/100),def:Math.floor(baseDef*(100+Math.min(40,defenseBonusPercent))/100)};
 }
 // Pengali benteng sekali pada damage masuk; tiap serangan dibulatkan ke bawah.
