@@ -1,0 +1,899 @@
+{
+ "viewBox": [
+  1920,
+  1080
+ ],
+ "summary": {
+  "regions": 47,
+  "kota": 25,
+  "desa": 22,
+  "coastal_rule": "coastal = shoreline length of the region >= 60 units",
+  "capital": "region-27"
+ },
+ "regions": [
+  {
+   "id": "region-01",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 7583,
+   "center": [
+    236.4,
+    431.3
+   ],
+   "neighbors": [
+    "region-02",
+    "region-04"
+   ]
+  },
+  {
+   "id": "region-02",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 4008,
+   "center": [
+    261.4,
+    353.8
+   ],
+   "neighbors": [
+    "region-01",
+    "region-03",
+    "region-04"
+   ]
+  },
+  {
+   "id": "region-03",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 3917,
+   "center": [
+    318.9,
+    363.8
+   ],
+   "neighbors": [
+    "region-02",
+    "region-04",
+    "region-06"
+   ]
+  },
+  {
+   "id": "region-04",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota",
+   "coastal": false,
+   "capital": false,
+   "area": 7758,
+   "center": [
+    316.4,
+    441.3
+   ],
+   "neighbors": [
+    "region-01",
+    "region-02",
+    "region-03",
+    "region-05",
+    "region-06",
+    "region-07"
+   ]
+  },
+  {
+   "id": "region-05",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 7760,
+   "center": [
+    366.4,
+    521.3
+   ],
+   "neighbors": [
+    "region-04",
+    "region-07",
+    "region-08"
+   ]
+  },
+  {
+   "id": "region-06",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa",
+   "coastal": false,
+   "capital": false,
+   "area": 3944,
+   "center": [
+    381.4,
+    376.3
+   ],
+   "neighbors": [
+    "region-03",
+    "region-04",
+    "region-07",
+    "region-09"
+   ]
+  },
+  {
+   "id": "region-07",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota",
+   "coastal": false,
+   "capital": false,
+   "area": 7265,
+   "center": [
+    421.4,
+    433.8
+   ],
+   "neighbors": [
+    "region-04",
+    "region-05",
+    "region-06",
+    "region-08",
+    "region-09",
+    "region-10",
+    "region-11"
+   ]
+  },
+  {
+   "id": "region-08",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota",
+   "coastal": false,
+   "capital": false,
+   "area": 7822,
+   "center": [
+    451.4,
+    513.8
+   ],
+   "neighbors": [
+    "region-05",
+    "region-07",
+    "region-11",
+    "region-12"
+   ]
+  },
+  {
+   "id": "region-09",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 3683,
+   "center": [
+    451.4,
+    361.3
+   ],
+   "neighbors": [
+    "region-06",
+    "region-07",
+    "region-10"
+   ]
+  },
+  {
+   "id": "region-10",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa",
+   "coastal": false,
+   "capital": false,
+   "area": 4038,
+   "center": [
+    501.4,
+    391.3
+   ],
+   "neighbors": [
+    "region-07",
+    "region-09",
+    "region-11",
+    "region-14"
+   ]
+  },
+  {
+   "id": "region-11",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa",
+   "coastal": false,
+   "capital": false,
+   "area": 3667,
+   "center": [
+    501.4,
+    453.8
+   ],
+   "neighbors": [
+    "region-07",
+    "region-08",
+    "region-10",
+    "region-12",
+    "region-13",
+    "region-14"
+   ]
+  },
+  {
+   "id": "region-12",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 7397,
+   "center": [
+    521.5,
+    556.3
+   ],
+   "neighbors": [
+    "region-08",
+    "region-11",
+    "region-13",
+    "region-15"
+   ]
+  },
+  {
+   "id": "region-13",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa",
+   "coastal": false,
+   "capital": false,
+   "area": 3687,
+   "center": [
+    561.5,
+    493.8
+   ],
+   "neighbors": [
+    "region-11",
+    "region-12",
+    "region-14",
+    "region-15",
+    "region-16"
+   ]
+  },
+  {
+   "id": "region-14",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 7995,
+   "center": [
+    576.5,
+    423.8
+   ],
+   "neighbors": [
+    "region-10",
+    "region-11",
+    "region-13",
+    "region-16"
+   ]
+  },
+  {
+   "id": "region-15",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 7835,
+   "center": [
+    604.0,
+    566.3
+   ],
+   "neighbors": [
+    "region-12",
+    "region-13",
+    "region-16",
+    "region-18"
+   ]
+  },
+  {
+   "id": "region-16",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa",
+   "coastal": false,
+   "capital": false,
+   "area": 4007,
+   "center": [
+    621.5,
+    483.8
+   ],
+   "neighbors": [
+    "region-13",
+    "region-14",
+    "region-15",
+    "region-17",
+    "region-18"
+   ]
+  },
+  {
+   "id": "region-17",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 3767,
+   "center": [
+    681.5,
+    488.8
+   ],
+   "neighbors": [
+    "region-16",
+    "region-18",
+    "region-20"
+   ]
+  },
+  {
+   "id": "region-18",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 8016,
+   "center": [
+    691.5,
+    566.3
+   ],
+   "neighbors": [
+    "region-15",
+    "region-16",
+    "region-17",
+    "region-19",
+    "region-20"
+   ]
+  },
+  {
+   "id": "region-19",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 3876,
+   "center": [
+    759.0,
+    591.3
+   ],
+   "neighbors": [
+    "region-18",
+    "region-20",
+    "region-21"
+   ]
+  },
+  {
+   "id": "region-20",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 7629,
+   "center": [
+    764.0,
+    513.8
+   ],
+   "neighbors": [
+    "region-17",
+    "region-18",
+    "region-19",
+    "region-21",
+    "region-22"
+   ]
+  },
+  {
+   "id": "region-21",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 7523,
+   "center": [
+    831.5,
+    573.8
+   ],
+   "neighbors": [
+    "region-19",
+    "region-20",
+    "region-22",
+    "region-23",
+    "region-24"
+   ]
+  },
+  {
+   "id": "region-22",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 3712,
+   "center": [
+    844.0,
+    503.8
+   ],
+   "neighbors": [
+    "region-20",
+    "region-21",
+    "region-23"
+   ]
+  },
+  {
+   "id": "region-23",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 7739,
+   "center": [
+    916.5,
+    523.8
+   ],
+   "neighbors": [
+    "region-21",
+    "region-22",
+    "region-24",
+    "region-27",
+    "region-28"
+   ]
+  },
+  {
+   "id": "region-24",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 8071,
+   "center": [
+    916.5,
+    611.3
+   ],
+   "neighbors": [
+    "region-21",
+    "region-23",
+    "region-25",
+    "region-27"
+   ]
+  },
+  {
+   "id": "region-25",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 3514,
+   "center": [
+    984.0,
+    651.3
+   ],
+   "neighbors": [
+    "region-24",
+    "region-27",
+    "region-29"
+   ]
+  },
+  {
+   "id": "region-26",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 3895,
+   "center": [
+    1019.0,
+    433.8
+   ],
+   "neighbors": [
+    "region-28",
+    "region-31"
+   ]
+  },
+  {
+   "id": "region-27",
+   "island": "java",
+   "type": "kota",
+   "asset": "ibu_kota",
+   "coastal": false,
+   "capital": true,
+   "area": 7548,
+   "center": [
+    1014.0,
+    586.3
+   ],
+   "neighbors": [
+    "region-23",
+    "region-24",
+    "region-25",
+    "region-28",
+    "region-29",
+    "region-32"
+   ]
+  },
+  {
+   "id": "region-28",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota",
+   "coastal": false,
+   "capital": false,
+   "area": 7734,
+   "center": [
+    1016.5,
+    503.8
+   ],
+   "neighbors": [
+    "region-23",
+    "region-26",
+    "region-27",
+    "region-31",
+    "region-32"
+   ]
+  },
+  {
+   "id": "region-29",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa",
+   "coastal": false,
+   "capital": false,
+   "area": 4162,
+   "center": [
+    1046.5,
+    656.3
+   ],
+   "neighbors": [
+    "region-25",
+    "region-27",
+    "region-30",
+    "region-32"
+   ]
+  },
+  {
+   "id": "region-30",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 3819,
+   "center": [
+    1104.0,
+    661.3
+   ],
+   "neighbors": [
+    "region-29",
+    "region-32",
+    "region-33"
+   ]
+  },
+  {
+   "id": "region-31",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 7708,
+   "center": [
+    1106.5,
+    491.3
+   ],
+   "neighbors": [
+    "region-26",
+    "region-28",
+    "region-32",
+    "region-34"
+   ]
+  },
+  {
+   "id": "region-32",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota",
+   "coastal": false,
+   "capital": false,
+   "area": 7953,
+   "center": [
+    1114.0,
+    581.3
+   ],
+   "neighbors": [
+    "region-27",
+    "region-28",
+    "region-29",
+    "region-30",
+    "region-31",
+    "region-33",
+    "region-34",
+    "region-35"
+   ]
+  },
+  {
+   "id": "region-33",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa",
+   "coastal": false,
+   "capital": false,
+   "area": 3910,
+   "center": [
+    1156.5,
+    653.8
+   ],
+   "neighbors": [
+    "region-30",
+    "region-32",
+    "region-35",
+    "region-36"
+   ]
+  },
+  {
+   "id": "region-34",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 7537,
+   "center": [
+    1196.5,
+    516.3
+   ],
+   "neighbors": [
+    "region-31",
+    "region-32",
+    "region-35",
+    "region-38"
+   ]
+  },
+  {
+   "id": "region-35",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota",
+   "coastal": false,
+   "capital": false,
+   "area": 7866,
+   "center": [
+    1201.5,
+    598.8
+   ],
+   "neighbors": [
+    "region-32",
+    "region-33",
+    "region-34",
+    "region-36",
+    "region-37",
+    "region-38",
+    "region-39"
+   ]
+  },
+  {
+   "id": "region-36",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 3918,
+   "center": [
+    1214.0,
+    671.3
+   ],
+   "neighbors": [
+    "region-33",
+    "region-35",
+    "region-37"
+   ]
+  },
+  {
+   "id": "region-37",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa",
+   "coastal": false,
+   "capital": false,
+   "area": 3700,
+   "center": [
+    1269.0,
+    678.8
+   ],
+   "neighbors": [
+    "region-35",
+    "region-36",
+    "region-39",
+    "region-40"
+   ]
+  },
+  {
+   "id": "region-38",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 3931,
+   "center": [
+    1269.0,
+    536.3
+   ],
+   "neighbors": [
+    "region-34",
+    "region-35",
+    "region-39"
+   ]
+  },
+  {
+   "id": "region-39",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 7541,
+   "center": [
+    1299.0,
+    603.8
+   ],
+   "neighbors": [
+    "region-35",
+    "region-37",
+    "region-38",
+    "region-40",
+    "region-41"
+   ]
+  },
+  {
+   "id": "region-40",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 4153,
+   "center": [
+    1326.5,
+    683.8
+   ],
+   "neighbors": [
+    "region-37",
+    "region-39",
+    "region-41"
+   ]
+  },
+  {
+   "id": "region-41",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 7736,
+   "center": [
+    1391.5,
+    648.8
+   ],
+   "neighbors": [
+    "region-39",
+    "region-40",
+    "region-43"
+   ]
+  },
+  {
+   "id": "region-42",
+   "island": "madura",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 7152,
+   "center": [
+    1404.7,
+    507.6
+   ],
+   "neighbors": []
+  },
+  {
+   "id": "region-43",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 7607,
+   "center": [
+    1469.0,
+    663.8
+   ],
+   "neighbors": [
+    "region-41",
+    "region-44",
+    "region-45"
+   ]
+  },
+  {
+   "id": "region-44",
+   "island": "java",
+   "type": "desa",
+   "asset": "desa_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 3952,
+   "center": [
+    1536.5,
+    646.3
+   ],
+   "neighbors": [
+    "region-43",
+    "region-45"
+   ]
+  },
+  {
+   "id": "region-45",
+   "island": "java",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 7742,
+   "center": [
+    1534.0,
+    713.8
+   ],
+   "neighbors": [
+    "region-43",
+    "region-44"
+   ]
+  },
+  {
+   "id": "region-46",
+   "island": "bali",
+   "type": "kota",
+   "asset": "kota_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 7750,
+   "center": [
+    1689.9,
+    713.2
+   ],
+   "neighbors": [
+    "region-47"
+   ]
+  },
+  {
+   "id": "region-47",
+   "island": "bali",
+   "type": "desa",
+   "asset": "desa_pesisir",
+   "coastal": true,
+   "capital": false,
+   "area": 3764,
+   "center": [
+    1757.4,
+    710.7
+   ],
+   "neighbors": [
+    "region-46"
+   ]
+  }
+ ]
+}
