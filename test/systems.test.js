@@ -34,7 +34,7 @@ test('ATK DEF blok lengkap, pemeliharaan, batas barisan dan benteng',()=>{
  assert.equal(validateFormation(Array.from({length:5},(_,i)=>({troops:10000,generalId:String(i)}))),true);
  assert.equal(validateFormation(Array.from({length:6},(_,i)=>({troops:10000,generalId:String(i)}))),false);
  assert.equal(validateFormation([{troops:1,generalId:'a'},{troops:1,generalId:'a'}]),false);
- assert.throws(()=>slotStats({troops:1000,weapons:[1000,1000,0],armour:[0,0,0]}));
+ assert.equal(slotStats({troops:1000,weapons:[1000,1000,0],armour:[0,0,0]}).atk,22);
 });
 test('bengkel menggunakan resep & stok tanpa negatif',()=>{
  const input={category:'senjata',itemTier:2,workshopTier:1,stock:{iron:100,coal:3}};

@@ -61,3 +61,7 @@ Draft v4 menambahkan 66 profil karakter sumber (32 pemimpin kota, 22 kepala desa
 ## Draft v6: keputusan nilai awal (belum kampanye)
 
 Keputusan pengguna menetapkan tiga poin awal Singasari masing-masing 25, empat pejabat awal hidup dan bebas, serta tujuh mantan pemimpin kota yang dihapus menjadi kandidat bebas. Nilai/status ini tersimpan pada draft, tampil di HUD/Buku/Palu, dan draft v1–v5 divalidasi serta dimigrasikan dengan replay; cadangan v5 dapat dipulihkan tanpa menghapus aslinya. Aksi poin, pengangkatan, suksesi, stok, dan turn belum tersedia. Berbagai keputusan baru lain dicatat di `DECISIONS.md` dan **belum** berarti mekanismenya sudah aktif.
+
+## Perhitungan parsial perlengkapan dan ekonomi
+
+Kalkulasi slot kini memakai prioritas perlengkapan T3 → T2 → T1, termasuk rincian blok aktif. Fungsi murni baru menghitung harga bertahap secara rasional tanpa membulatkan tiap turn, menghentikan operasi bangunan berprioritas rendah saat kas tidak cukup, dan memproduksi bengkel sekali per turn dari stok masukan. Ketiganya **belum** dipanggil oleh kampanye atau UI; fungsi biaya tidak mengelola pembayaran lain/utang dan produksi tidak membayar biaya. Data stok awal, skema state kampanye penuh, seluruh ekonomi, dan sepuluh fase masih belum selesai. Tombol akhir bulan belum diaktifkan.
