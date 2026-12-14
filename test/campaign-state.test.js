@@ -4,7 +4,7 @@ import {newCampaignDraft,campaignGift,previewCampaignGift,validateCampaignDraft,
 import {initialLedger,recordGift,readLedger} from '../src/diplomatic-ledger.js';
 const store=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),m};};
 // Rekonstruksi format sebelum v6; sumber fixtures lama tetap diuji.
-function toPreV6(s){s.stock=null;delete s.taxPolicy;delete s.taxPolicySetTurn;s.points={legitimacy:null,law:null,diplomacy:null};for(const c of s.characters){delete c.alive;delete c.imprisoned;delete c.appointmentStatus;}return s;}
+function toPreV6(s){s.stock=null;s.military=null;delete s.taxPolicy;delete s.taxPolicySetTurn;s.points={legitimacy:null,law:null,diplomacy:null};for(const c of s.characters){delete c.alive;delete c.imprisoned;delete c.appointmentStatus;}return s;}
 test('state parsial terpadu berisi kota, desa, opinion individual, pejabat dan data yang belum diketahui',()=>{
  const s=newCampaignDraft();assert.equal(validateCampaignDraft(s),true);assert.equal(s.turn,1);assert.deepEqual(s.date,{year:1500,month:1});
  assert.equal(s.cities.length,25);assert.equal(s.villages.length,22);assert.equal(s.families.length,13);assert.equal(s.characters.length,128);assert.equal(s.characters.find(c=>c.id===1073).name,'Ranggawuni');
@@ -47,7 +47,7 @@ test('pratinjau memakai aturan hadiah yang sama tanpa mengubah state',()=>{
 test('draft versi satu dimigrasikan dengan aman dan yang lama dipertahankan',()=>{
  const db=store(),old=campaignGift(newCampaignDraft(),'Kadiri',40000);toPreV6(old);old.version=1;delete old.workshopPlans;old.characters=old.characters.filter(c=>c.id>=1055 && c.id<=1058);delete old.diplomacy.mission;delete old.diplomacy.lastMissionTurn;
  const raw=JSON.stringify(old);db.m.set(LEGACY_DRAFT_KEY,raw);const result=loadCampaignDraft(db);
- assert.equal(result.version,8);assert.equal(result.characters.length,128);assert.equal(result.diplomacy.kingdoms.Singasari.coinsMilli,380000);
+ assert.equal(result.version,9);assert.equal(result.characters.length,128);assert.equal(result.diplomacy.kingdoms.Singasari.coinsMilli,380000);
  assert.equal(db.m.get(LEGACY_DRAFT_KEY),raw);assert.ok(db.m.has(DRAFT_KEY));
  const bad=store();old.turn=2;bad.m.set(LEGACY_DRAFT_KEY,JSON.stringify(old));assert.throws(()=>loadCampaignDraft(bad));assert.equal(bad.m.has(DRAFT_KEY),false);
 });
