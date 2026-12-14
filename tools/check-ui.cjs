@@ -18,13 +18,19 @@ const assert = require('node:assert/strict');
      assert.notEqual(await page.locator('#map').evaluate(o=>o.contentDocument.documentElement.getAttribute('viewBox')),'0 0 1920 1080');
      await page.click('#zoom-reset');
      assert.equal(await page.locator('#map').evaluate(o=>o.contentDocument.documentElement.getAttribute('viewBox')),'0 0 1920 1080');
+     const point=await page.locator('#map').evaluate(o=>{const r=o.getBoundingClientRect(),scale=Math.min(r.width/1920,r.height/1080);return {x:r.x+(r.width-1920*scale)/2+236.4*scale,y:r.y+(r.height-1080*scale)/2+431.3*scale};});
+     await page.mouse.click(point.x,point.y);
+     assert.ok((await page.locator('#region-info').textContent()).includes('region-01'));
     }
     await page.locator('#close').click();assert.equal(await page.locator('#overlay').isVisible(),false);
    }
-   // Interaksi aset asli: klik grup objek di SVG, bukan hanya tombol fallback HTML.
-   await page.locator('#scene').evaluate(o=>o.contentDocument.querySelector('#royal-book').dispatchEvent(new MouseEvent('click',{bubbles:true})));
-   await page.waitForFunction(()=>!document.querySelector('#overlay').hidden);
-   assert.ok((await page.locator('#panel-title').textContent()).includes('Buku'));
+   // Interaksi kelima grup SVG asli, bukan hanya tombol fallback HTML.
+   for(const [id,label] of [['royal-book','Buku'],['royal-gavel','Palu'],['kingdom-map','Peta'],['royal-treasury','Kantong emas'],['royal-pigeon','Merpati']]){
+    await page.locator('#scene').evaluate((o,id)=>o.contentDocument.getElementById(id).dispatchEvent(new MouseEvent('click',{bubbles:true})),id);
+    await page.waitForFunction(()=>!document.querySelector('#overlay').hidden);
+    assert.ok((await page.locator('#panel-title').textContent()).includes(label));
+    await page.locator('#close').click();
+   }
    assert.deepEqual(errors,[]);
    await page.close();
   }
