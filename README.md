@@ -10,7 +10,7 @@ Prasyarat: Node.js 20 atau lebih baru. Tidak memerlukan instalasi paket tambahan
 npm test
 ```
 
-Workflow GitHub Actions `Uji aturan parsial` hanya menjalankan test tersebut; workflow build Android belum tersedia. Tidak ada instruksi instalasi APK karena belum ada APK yang dibangun.
+Workflow GitHub Actions `Uji aturan parsial` menjalankan test tersebut dan audit geometri (dengan dependensi Python dalam `tools/requirements-audit.txt`); workflow build Android belum tersedia. Tidak ada instruksi instalasi APK karena belum ada APK yang dibangun.
 
 ## Dokumen
 
@@ -21,4 +21,4 @@ Workflow GitHub Actions `Uji aturan parsial` hanya menjalankan test tersebut; wo
 
 ## Cakupan kode saat ini
 
-Data dasar 25 kota dan 22 desa; fungsi murni kalender, Opinion, peluang/cooldown pemberontakan, rumus pajak contoh, transfer standar, peluang diplomasi dan pengecekan satu edge. Ini belum dihubungkan ke game loop atau antarmuka. Banyak fitur, aturan, data, dan seluruh pengujian integrasi masih diperlukan; lihat audit.
+Data dasar 25 kota dan 22 desa; fungsi murni kalender, Opinion, peluang/cooldown pemberontakan, rumus pajak contoh, transfer standar dan peluang diplomasi; validator peta dan satu langkah gerak; wadah save terversi; serta primitif undian event dan kartu cadangan. Ini belum dihubungkan ke game loop atau antarmuka. Banyak fitur, aturan, data, dan seluruh pengujian integrasi masih diperlukan; lihat audit.
