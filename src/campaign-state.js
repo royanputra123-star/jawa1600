@@ -10,7 +10,7 @@ import {initialLedger, readLedger} from './diplomatic-ledger.js';
 import {giveMoney} from './diplomacy-system.js';
 import {assignMission,recallMission} from './diplomatic-mission.js';
 import {equipmentSpec} from './industry-system.js';
-import {taxPolicyRule} from './rules.js';
+import {taxPolicyRule,clampOpinion} from './rules.js';
 
 const opinionByCity={1:60,2:52,3:56,5:62,6:54,7:58,9:57,10:61,11:50,12:55,14:48,15:60,16:58,17:53,19:59,20:51,21:57,23:50,24:62,25:53,26:55,28:51,29:61,30:57,31:52};
 const families=[['Rajasa',68],['Panjalu',66],['Kalingga',64],['Isyana',70],['Syailendra',62],['Sanjaya',63],['Medang',61],['Brawijaya',39],['Amoghapasa',46],['Janggala',34],['Galuh',52],['Tarumanagara',57],['Mangkunegaran',31]];
@@ -77,6 +77,19 @@ function applyTaxPolicy(draft,policy){
  draft.points.legitimacy-=2;draft.taxPolicy=policy;draft.taxPolicySetTurn=draft.turn;
  draft.decisions.push({type:'tax-policy',policy});
 }
+// PDF h.138 §22.6.1: konversi hanya Kadipaten legal pemain,
+// sekali per kejadian. Penghitung delapan turn belum berjalan pada draft.
+function applyRoyalConversion(draft,cityId){
+ if(draft.decisions.length>=MAX_DECISIONS)throw Error('batas catatan keputusan tercapai');
+ if(!Number.isSafeInteger(cityId))throw Error('ID kota tidak valid');
+ const city=draft.cities.find(c=>c.id===cityId);
+ if(!city||city.kingdom!=='Singasari'||city.status!=='kadipaten')throw Error('kota bukan Kadipaten milik pemain');
+ if(draft.points.legitimacy<10)throw Error('Legitimasi tidak cukup');
+ draft.points.legitimacy-=10;city.status='kerajaan';city.sharePercent=100;
+ city.opinion=clampOpinion(city.opinion-30);
+ city.royalConversion={turn:draft.turn,recoveryBlockedTurns:8};
+ draft.decisions.push({type:'royal-conversion',cityId});
+}
 // Structural equality: urutan properti JSON tak memengaruhi validitas.
 function equal(a,b){
  if(a===b)return true;
@@ -92,6 +105,7 @@ function validateVersion(state,version) {
    if(!d || typeof d!=='object' || Array.isArray(d))return false;
    if(d.type==='gift' && Object.keys(d).length===3 && typeof d.target==='string' && Number.isSafeInteger(d.amountMilli) && d.amountMilli>0)applyGift(expected,d.target,d.amountMilli);
    else if(version>=5 && d.type==='workshop' && Object.keys(d).length===4 && Number.isInteger(d.cityId) && typeof d.category==='string' && Number.isInteger(d.itemTier))applyWorkshopPlan(expected,d.cityId,d.category,d.itemTier);
+   else if(version>=7 && d.type==='royal-conversion' && Object.keys(d).length===2 && Number.isSafeInteger(d.cityId))applyRoyalConversion(expected,d.cityId);
    else if(version>=7 && d.type==='tax-policy' && Object.keys(d).length===2 && typeof d.policy==='string')applyTaxPolicy(expected,d.policy);
    else if(version>=3 && d.type==='mission' && Object.keys(d).length===2 && (typeof d.target==='string'||d.target===null))applyMission(expected,d.target);
    else return false;
@@ -115,6 +129,10 @@ export function campaignWorkshopPlan(state,cityId,category,itemTier){
 export function campaignTaxPolicy(state,policy){
  if(!validateCampaignDraft(state))throw Error('state kampanye parsial tidak valid');
  const next=structuredClone(state);applyTaxPolicy(next,policy);return next;
+}
+export function campaignRoyalConversion(state,cityId){
+ if(!validateCampaignDraft(state))throw Error('state kampanye parsial tidak valid');
+ const next=structuredClone(state);applyRoyalConversion(next,cityId);return next;
 }
 // Pratinjau menggunakan aturan transfer yang sama, tanpa mengubah state.
 export function previewCampaignGift(state,target,amountMilli){

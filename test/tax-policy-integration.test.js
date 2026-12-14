@@ -37,3 +37,16 @@ test('sumber kebijakan sama digunakan perhitungan ekonomi terbatas, bukan turn k
  assert.throws(()=>calculateLimitedEconomyMonth({...input,taxPolicy:'palsu'}));
  assert.equal(draft.turn,1);assert.equal(draft.cities.find(c=>c.id===6).opinion,54);
 });
+
+test('konversi Kadipaten mengubah status, bagian dan Opinion sekali, serta tersimpan bersama keputusan lain',async()=>{
+ const {campaignRoyalConversion}=await import('../src/campaign-state.js');
+ const before=campaignTaxPolicy(campaignWorkshopPlan(newCampaignDraft(),5,'senjata',1),'tinggi');
+ const snapshot=structuredClone(before),after=campaignRoyalConversion(before,6),city=after.cities.find(c=>c.id===6);
+ assert.deepEqual(before,snapshot);assert.equal(after.points.legitimacy,13);assert.equal(city.status,'kerajaan');assert.equal(city.sharePercent,100);assert.equal(city.opinion,24);
+ assert.deepEqual(city.royalConversion,{turn:1,recoveryBlockedTurns:8});assert.equal(city.capital,false);assert.equal(city.npd,11);
+ assert.deepEqual(after.cities.find(c=>c.id===5),before.cities.find(c=>c.id===5));assert.equal(validateCampaignDraft(after),true);
+ for(const id of [6,2,5,999,-1])assert.throws(()=>campaignRoyalConversion(after,id));
+ const db=store();saveCampaignDraft(db,after);assert.deepEqual(loadCampaignDraft(db),after);
+ const bad=structuredClone(after);bad.cities.find(c=>c.id===6).royalConversion.recoveryBlockedTurns=0;
+ assert.equal(validateCampaignDraft(bad),false);assert.throws(()=>saveCampaignDraft(db,bad));assert.deepEqual(loadCampaignDraft(db),after);
+});

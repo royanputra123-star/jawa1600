@@ -5,7 +5,7 @@ import {equipmentSpec} from '../src/industry-system.js';
 import {taxPolicyRule} from '../src/rules.js';
 import {slotEquipmentDetails,slotStats} from '../src/military-system.js';
 import {PLAYER, FOREIGN_KINGDOMS, loadLedger} from '../src/diplomatic-ledger.js';
-import {DRAFT_KEY, V6_DRAFT_KEY, V5_DRAFT_KEY, V4_DRAFT_KEY, V3_DRAFT_KEY, PREVIOUS_DRAFT_KEY, LEGACY_DRAFT_KEY, newCampaignDraft, campaignGift, campaignMission, campaignWorkshopPlan, campaignTaxPolicy, previewCampaignGift, campaignDraftFromLedger, saveCampaignDraft, loadCampaignDraft, restoreCampaignDraft} from '../src/campaign-state.js';
+import {DRAFT_KEY, V6_DRAFT_KEY, V5_DRAFT_KEY, V4_DRAFT_KEY, V3_DRAFT_KEY, PREVIOUS_DRAFT_KEY, LEGACY_DRAFT_KEY, newCampaignDraft, campaignGift, campaignMission, campaignWorkshopPlan, campaignTaxPolicy, campaignRoyalConversion, previewCampaignGift, campaignDraftFromLedger, saveCampaignDraft, loadCampaignDraft, restoreCampaignDraft} from '../src/campaign-state.js';
 
 const overlay=document.querySelector('#overlay'), title=document.querySelector('#panel-title'), content=document.querySelector('#panel-content');
 const scene=document.querySelector('#scene'), close=document.querySelector('#close');
@@ -110,9 +110,26 @@ function showWorkshop(){
  const submit=e('button','Simpan pilihan bengkel');submit.type='submit';form.append(categoryLabel,tierLabel,preview,submit,status);content.append(form);
  form.addEventListener('submit',ev=>{ev.preventDefault();try{const next=campaignWorkshopPlan(campaign,5,category.value,Number(tier.value));saveCampaignDraft(localStorage,next);campaign=next;status.textContent=`Pilihan tersimpan: ${category.value} T${tier.value}. Belum diproduksi.`;}catch(err){status.textContent='Pilihan tidak disimpan: '+err.message;}});
 }
+function showRoyalConversion(){
+ const cities=campaign.cities.filter(c=>c.kingdom===PLAYER&&c.status==='kadipaten');
+ content.append(e('h2','Ubah Kadipaten menjadi Kota Kerajaan'));
+ content.append(e('p','Biaya 10 Legitimasi; Bagian Raja menjadi 100%, Opinion kota turun 30 poin satu kali, dan pemulihan alami ditangguhkan selama 8 turn. Turn dan penghitung durasi belum aktif.'));
+ if(!cities.length){content.append(e('p','Tidak ada Kadipaten milik pemain yang tersedia.'));return;}
+ const form=e('form');form.id='royal-conversion-form';const label=e('label','Kota '),select=e('select');select.name='city';
+ for(const city of cities){const o=e('option',`${city.name} · Opinion ${city.opinion} → ${Math.max(0,city.opinion-30)}`);o.value=String(city.id);select.append(o);}label.append(select);
+ const submit=e('button','Ubah status kota');submit.type='submit';submit.disabled=campaign.points.legitimacy<10;
+ const message=e('p',submit.disabled?'Legitimasi tidak cukup.':'');message.id='royal-conversion-status';message.setAttribute('role','status');
+ form.append(label,submit,message);content.append(form);
+ form.addEventListener('submit',ev=>{ev.preventDefault();try{
+  const city=campaign.cities.find(c=>c.id===Number(select.value));
+  if(!city)throw Error('kota tidak ditemukan');
+  if(!confirm(`Ubah ${city.name} menjadi Kota Kerajaan? Biaya 10 Legitimasi dan Opinion turun 30 poin.`))return;
+  const next=campaignRoyalConversion(campaign,city.id);saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('governance');
+ }catch(err){message.textContent='Konversi gagal: '+err.message;}});
+}
 function showBook(){
  addNotice('Data bersumber dari dokumen; draft parsial belum merupakan kampanye yang dapat dimainkan. Opinion kota dan keluarga ditampilkan setelah draft dimulai atau dimuat.');
- if(campaign)showWorkshop();
+ if(campaign){showWorkshop();showRoyalConversion();}
  content.append(e('h2','25 kota kanonis'),table(['ID','Kota','Kerajaan','Status','NPD','Opinion','Profil pemimpin sumber','Bangunan umum','Produksi khusus','Industri'],(campaign?.cities??CITIES).map(c=>[c.id,c.name,c.kingdom,c.status,c.npd,c.opinion??'—',campaign?.characters.find(p=>p.sourceRole==='kota' && p.sourceLocationId===c.id && !p.retiredCity)?.name??'—',c.profile?.buildings.join(', ')??'—',c.profile?.production??'—',c.profile?.industry??'—'])));
  content.append(e('h2','22 desa kanonis'),table(['ID','Desa','Kota induk','Pajak dasar','Kepala menurut sumber'],(campaign?.villages??VILLAGES).map(v=>[v.id,v.name,(campaign?.cities??CITIES).find(c=>c.id===v.parentCityId)?.name??'—',v.baseTax,campaign?.characters.find(p=>p.id===v.headId)?.name??'—'])));
  if(campaign && campaign.diplomacy.mission)content.append(e('p',`Diplomat Ki Wira Candra bertugas di ${campaign.diplomacy.mission.target}.`));

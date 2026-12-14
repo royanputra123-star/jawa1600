@@ -69,3 +69,5 @@ Kalkulasi slot kini memakai prioritas perlengkapan T3 → T2 → T1, termasuk ri
 ## Draft v7: penetapan kebijakan pajak
 
 Panel Palu dapat menetapkan kebijakan Tinggi, Normal atau Rendah satu kali pada Januari 1500 dengan biaya 2 Legitimasi yang tercermin dalam HUD. Keputusan, kas, hadiah, misi dan pilihan bengkel tersimpan melalui replay v7; draft dan cadangan v6 tetap dapat dimigrasikan tanpa menghapus sumber. Efek pajak dan Opinion per turn belum aktif, dan konflik efek Opinion awal dicatat di `DECISIONS.md`. Fungsi ekonomi terbatas menerima kebijakan untuk tes tetapi belum terhubung ke turn kampanye; skema kampanye penuh dan Akhiri Bulan masih belum tersedia.
+
+Panel Buku juga dapat mengonversi Kadipaten Singasari yang sah menjadi Kota Kerajaan: biaya dan perubahan status/Opinion disimpan dalam draft, dengan flag pemulihan. Flag durasi/cooldown dan dampak penerimaan bulanan belum diproses; fitur ini bukan bukti bahwa turn telah tersedia.

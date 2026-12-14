@@ -9,3 +9,5 @@
 #equipment-preview-form{display:flex;gap:.7rem;align-items:end;flex-wrap:wrap;margin:.7rem 0}#equipment-preview-form label{display:flex;flex-direction:column;gap:.3rem}#equipment-preview-form input{width:8rem;min-height:44px;padding:.5rem;color:#332014;background:#fff7e5;border:1px solid #71502a;border-radius:4px;font:1rem system-ui,sans-serif}#equipment-result{flex-basis:100%;font-weight:bold}
 
 #tax-policy-form{display:flex;gap:.7rem;align-items:end;flex-wrap:wrap;margin:.7rem 0}#tax-policy-form label{display:flex;flex-direction:column;gap:.3rem}#tax-policy-form select{min-height:44px;padding:.5rem;color:#332014;background:#fff7e5;border:1px solid #71502a;border-radius:4px;font:1rem system-ui,sans-serif}#tax-policy-effect,#tax-policy-status{flex-basis:100%}
+
+#royal-conversion-form{display:flex;gap:.7rem;align-items:end;flex-wrap:wrap;margin:.7rem 0}#royal-conversion-form label{display:flex;flex-direction:column;gap:.3rem}#royal-conversion-form select{min-height:44px;padding:.5rem;color:#332014;background:#fff7e5;border:1px solid #71502a;border-radius:4px;font:1rem system-ui,sans-serif}
