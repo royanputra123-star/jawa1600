@@ -12,7 +12,7 @@ Pemeriksaan sumber pemetaan mencakup seluruh file terlacak, JSON dan layer/metad
 
 - Validasi peta dan geometri; 47 poligon dan 90 edge darat sesuai audit sebelumnya.
 - Kalender, data dasar 25 kota dan 22 desa, fungsi murni pajak, opinion, risiko pemberontakan, transfer dan probabilitas diplomasi.
-- Wadah penyimpanan terversi, undian deterministik, satu langkah pergerakan; kini juga kerangka sepuluh fase dengan penghentian event, validasi wilayah sebagian, rumus perlengkapan dan bengkel, serta aktivasi tahunan Barat dan WB-01–04 secara parsial.
+- Wadah penyimpanan terversi, undian deterministik, satu langkah pergerakan; kini juga kerangka sepuluh fase dengan penghentian event, validasi wilayah sebagian, rumus perlengkapan dan bengkel, aktivasi tahunan Barat dan WB-01–04 secara parsial, serta hadiah dan usulan aliansi dengan validasi prasyarat dan relasi terarah.
 - Unit dan integration test terbatas termasuk event cadangan + save di tengah turn; loop 1.212 turn menggunakan handler/data uji, **bukan simulasi kampanye nyata**.
 
 ## Fondasi, bukan fitur game lengkap

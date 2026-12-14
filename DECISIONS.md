@@ -32,3 +32,4 @@ Nomor halaman di sini adalah **halaman fisik PDF**, bukan nomor halaman yang dic
 
 - Sumber lama h.110 mencantumkan rute laut Surabaya–Tuban, Surabaya–Bangkalan, Denpasar–Banyuwangi, dan Semarang–Tegal. Rute-rute ini dicatat sebagai kandidat, bukan edge aktif: revisi h.109 mensyaratkan pemetaan poligon dan verifikasi daerah pesisir/pelabuhan.
 - Perubahan tahunan empat kekuatan Barat dan WB-01–04 berasal dari revisi h.61. Modul baru hanya mencakup keempat event pembuka ini; 31 event lain, ultimatum, perang, dan pendaratan belum dikerjakan. State opini awal dan kas Barat tidak dibuat-buat: harus disuplai dari skenario kanonis.
+- Penolakan aliansi pada turn t mensyaratkan lima turn penuh t+1…t+5 sebelum usulan ulang; awal yang diizinkan t+6. Ini mengikuti revisi h.121. Keputusan undian diterima sebagai input acak tersimpan agar tidak menghasilkan undian tersembunyi kedua. Modul ini belum terhubung ke kampanye.
