@@ -53,3 +53,5 @@ Panel Merpati dapat memulai atau memuat catatan diplomasi terpisah untuk Januari
 `src/campaign-outcome.js` hanya evaluator aturan akhir, belum terintegrasi turn karena pemeriksaan suksesi/kepemilikan dan fase lain belum tersedia. Tidak ada tombol akhir bulan atau klaim bahwa kampanye telah tersedia.
 
 Draft v2 menambahkan 58 anggota wangsa dari roster sumber (total 62 karakter termasuk empat pejabat) dan pratinjau jumlah/bonus hadiah sebelum konfirmasi. Draft v1 divalidasi dan dimigrasikan tanpa menghapus data lama; tindakan, pergantian bulan dan suksesi selain yang telah disebut tetap belum tersedia.
+
+Draft v3 menghubungkan penugasan/pemanggilan diplomat di Merpati dengan objek state dan save; status juga terlihat di Buku. Efek +1 pada fase 8 dan pencegahan pemrosesan ganda diuji pada skenario terisolasi dengan fase lain berupa stub. **Efek itu belum terjadi dalam aplikasi** karena pergantian turn belum diaktifkan; status hidup/bebas awal merupakan asumsi dijelaskan di `DECISIONS.md`.

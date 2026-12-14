@@ -30,7 +30,7 @@ test('versi, tanggal, saldo, opinion, riwayat dan state tidak dikenal ditolak ta
 });
 test('catatan diplomasi lama bermigrasi tanpa mengubah konsekuensi atau data aslinya',()=>{
  const old=recordGift(recordGift(initialLedger(),'Kadiri',40000),'Mataram',20000),draft=campaignDraftFromLedger(old);
- assert.deepEqual(draft.diplomacy,readLedger(old));assert.equal(draft.decisions.length,2);assert.equal(old.gifts.length,2);
+ assert.deepEqual(draft.diplomacy,{...readLedger(old),mission:null,lastMissionTurn:0});assert.equal(draft.decisions.length,2);assert.equal(old.gifts.length,2);
 });
 
 test('pratinjau memakai aturan hadiah yang sama tanpa mengubah state',()=>{
@@ -38,9 +38,9 @@ test('pratinjau memakai aturan hadiah yang sama tanpa mengubah state',()=>{
  const next=campaignGift(s,'Kadiri',40000);assert.equal(previewCampaignGift(next,'Kadiri',40000).bonus,0);assert.throws(()=>previewCampaignGift(s,'Kadiri',999999));
 });
 test('draft versi satu dimigrasikan dengan aman dan yang lama dipertahankan',()=>{
- const db=store(),old=campaignGift(newCampaignDraft(),'Kadiri',40000);old.version=1;old.characters=old.characters.filter(c=>c.id<1071);
+ const db=store(),old=campaignGift(newCampaignDraft(),'Kadiri',40000);old.version=1;old.characters=old.characters.filter(c=>c.id<1071);delete old.diplomacy.mission;delete old.diplomacy.lastMissionTurn;
  const raw=JSON.stringify(old);db.m.set(LEGACY_DRAFT_KEY,raw);const result=loadCampaignDraft(db);
- assert.equal(result.version,2);assert.equal(result.characters.length,62);assert.equal(result.diplomacy.kingdoms.Singasari.coinsMilli,380000);
+ assert.equal(result.version,3);assert.equal(result.characters.length,62);assert.equal(result.diplomacy.kingdoms.Singasari.coinsMilli,380000);
  assert.equal(db.m.get(LEGACY_DRAFT_KEY),raw);assert.ok(db.m.has(DRAFT_KEY));
  const bad=store();old.turn=2;bad.m.set(LEGACY_DRAFT_KEY,JSON.stringify(old));assert.throws(()=>loadCampaignDraft(bad));assert.equal(bad.m.has(DRAFT_KEY),false);
 });
