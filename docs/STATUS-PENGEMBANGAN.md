@@ -41,3 +41,7 @@ Skenario dan state lengkap; sebagian besar sistem ekonomi/pemerintahan, karakter
 - Percobaan emulator pada run `49206526303` berhenti pada pemeriksaan virtualisasi sebelum emulator atau APK dijalankan karena KVM tidak tersedia. APK belum diuji pada perangkat/emulator. Workflow sekarang melaporkan emulator dilewati apabila KVM tidak tersedia.
 
 - Build kode hingga commit `926eca1`: [run 49206859023](https://github.com/royanputra123-star/jawa1600/actions/runs/49206859023) berhasil membuat dan memverifikasi kedua APK pengembangan. Artefak `jawa1600-development-apks` dapat diunduh dari halaman run selama belum kedaluwarsa. Pada run itu emulator dilewati karena KVM tidak tersedia.
+
+## Irisan UI diplomasi parsial (belum kampanye)
+
+Panel Merpati dapat memulai atau memuat catatan diplomasi terpisah untuk Januari 1500, mengirim hadiah dari kas Singasari ke enam kerajaan, dan menyimpan otomatis setelah validasi. Panel kantong dan HUD mencerminkan saldo catatan; gambar kantong berubah pada 25 koin. Ini **bukan save game**: tanggal tetap, tidak ada turn, event, surat, ekonomi, perang atau kemenangan/kekalahan. Nilai awal hanya dari profil tujuh kerajaan di PDF; validasi memutar ulang transaksi dan menolak tanggal atau data rusak. Tidak ada migrasi otomatis ke save kampanye yang belum ada. Peta dan kepemilikan operasional tetap terkunci.

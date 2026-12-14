@@ -6,7 +6,8 @@ const assert = require('node:assert/strict');
   for(const viewport of [{width:1280,height:720},{width:390,height:844}]){
    const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/web/',{waitUntil:'load'});
-   await page.waitForFunction(()=>document.querySelector('#scene').contentDocument?.documentElement?.localName==='svg');
+   await page.evaluate(()=>localStorage.clear());
+   await page.waitForFunction(()=>document.querySelector('#scene').contentDocument?.documentElement?.dataset.appBound==='true');
    for(const [panel,label] of [['governance','Buku'],['law','Palu'],['military','Peta'],['finance','Kantong emas'],['correspondence','Merpati']]){
     await page.locator(`nav [data-panel="${panel}"]`).click();
     assert.ok((await page.locator('#panel-title').textContent()).includes(label));
@@ -31,6 +32,27 @@ const assert = require('node:assert/strict');
     assert.ok((await page.locator('#panel-title').textContent()).includes(label));
     await page.locator('#close').click();
    }
+   // Ini hanya catatan diplomasi parsial, bukan simulasi kampanye.
+   await page.locator('nav [data-panel="correspondence"]').click();
+   await page.getByRole('button',{name:'Mulai catatan baru'}).click();
+   assert.match(await page.locator('.hud').textContent(),/420\.000/);
+   assert.equal(await page.locator('#scene').evaluate(o=>o.contentDocument.getElementById('royal-pigeon').getAttribute('data-state')),'empty');
+   await page.locator('#gift-form select').selectOption('Kadiri');
+   await page.locator('#gift-form input').fill('400');
+   await page.locator('#gift-form button').click();
+   assert.match(await page.locator('.hud').textContent(),/20\.000/);
+   assert.equal(await page.locator('#scene').evaluate(o=>o.contentDocument.getElementById('royal-treasury').getAttribute('data-state')),'empty');
+   await page.locator('#gift-form input').fill('21');
+   await page.locator('#gift-form button').click();
+   assert.match(await page.locator('[role=status]').textContent(),/Hadiah tidak dikirim/);
+   await page.reload();
+   await page.locator('nav [data-panel="correspondence"]').click();
+   await page.getByRole('button',{name:'Muat catatan tersimpan'}).click();
+   assert.match(await page.locator('.hud').textContent(),/20\.000/);
+   await page.locator('#close').click();
+   await page.locator('nav [data-panel="finance"]').click();
+   assert.match(await page.locator('#panel-content').textContent(),/20\.000/);
+   await page.locator('#close').click();
    assert.deepEqual(errors,[]);
    await page.close();
   }
