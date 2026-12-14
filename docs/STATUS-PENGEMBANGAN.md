@@ -39,3 +39,5 @@ Skenario dan state lengkap; sebagian besar sistem ekonomi/pemerintahan, karakter
 - GitHub Actions run `49206249979` berhasil membangun debug dan release-uji, memeriksa file aset di APK dan memverifikasi tanda tangannya. Kedua APK adalah pembaca data parsial, **bukan game lengkap**. Artefak Actions memiliki masa simpan terbatas.
 - Browser Chromium pada run `49206550208` lulus pemeriksaan lima grup SVG/tombol, pemilihan wilayah dan zoom pada viewport portrait dan landscape. Ini bukan pengujian layar Android.
 - Percobaan emulator pada run `49206526303` berhenti pada pemeriksaan virtualisasi sebelum emulator atau APK dijalankan karena KVM tidak tersedia. APK belum diuji pada perangkat/emulator. Workflow sekarang melaporkan emulator dilewati apabila KVM tidak tersedia.
+
+- Build kode hingga commit `926eca1`: [run 49206859023](https://github.com/royanputra123-star/jawa1600/actions/runs/49206859023) berhasil membuat dan memverifikasi kedua APK pengembangan. Artefak `jawa1600-development-apks` dapat diunduh dari halaman run selama belum kedaluwarsa. Pada run itu emulator dilewati karena KVM tidak tersedia.

@@ -23,7 +23,7 @@ Workflow GitHub Actions `Uji aturan parsial` menjalankan test tersebut dan audit
 
 ## Cakupan kode saat ini
 
-Data dasar 25 kota dan 22 desa; fungsi murni kalender, Opinion, peluang/cooldown pemberontakan, rumus pajak contoh, transfer standar dan peluang diplomasi; validator peta dan satu langkah gerak; wadah save terversi; serta primitif undian event dan kartu cadangan. Ditambah kerangka fase, rumus militer dan bengkel, dan validator pemetaan. Modul-modul tersebut belum terhubung menjadi kampanye lengkap; antarmuka pengembangan hanya membaca data. Banyak fitur, aturan, data, dan seluruh pengujian integrasi masih diperlukan; lihat audit.
+Data dasar 25 kota dan 22 desa; fungsi murni kalender, Opinion, peluang/cooldown pemberontakan, rumus pajak contoh, transfer standar dan peluang diplomasi; validator peta dan satu langkah gerak; wadah save terversi; serta primitif undian event dan kartu cadangan. Ditambah kerangka fase, rumus militer dan bengkel, dan validator pemetaan. Modul-modul tersebut belum terhubung menjadi kampanye lengkap; antarmuka pengembangan hanya membaca data. Banyak fitur, aturan, data, dan pengujian integrasi sistem lengkap masih diperlukan; lihat audit.
 
 ## Android pengembangan
 
