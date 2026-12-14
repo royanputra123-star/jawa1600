@@ -2,7 +2,7 @@
 // Cakupan: pajak kota, biaya bangunan, produksi bengkel. Pemanggil harus
 // menyediakan pemilik/kota, modifier, stok dan daftar bangunan yang sah.
 // Tidak memproses pajak desa, kebutuhan, harga, perdagangan atau kewajiban lain.
-import {taxOpinionModifier} from './rules.js';
+import {taxOpinionModifier,taxPolicyRule} from './rules.js';
 import {settleBuildingUpkeep} from './economy-system.js';
 import {processWorkshopProduction} from './industry-system.js';
 const safe=(v,label)=>{if(!Number.isSafeInteger(v)||v<0)throw Error(`${label} tidak valid`);};
@@ -14,11 +14,11 @@ function read(r){
 }
 const obj=([n,d])=>({numerator:String(n),denominator:String(d)});
 const add=([a,b],[c,d])=>frac(a*d+c*b,b*d);
-function cityTaxExact(city,active,buildingIds){
+function cityTaxExact(city,active,buildingIds,policyBp){
  if(!city||!Number.isSafeInteger(city.id)||city.id<1)throw Error('kota tidak valid');
  safe(city.npdMilli,'NPD');if(!Number.isInteger(city.sharePercent)||city.sharePercent<0||city.sharePercent>100)throw Error('bagian raja tidak valid');
  if(!Array.isArray(city.modifiersBp)||!Array.isArray(city.activeModifiers))throw Error('modifier pajak tidak valid');
- let modifier=BigInt(Math.round(taxOpinionModifier(city.localOpinion)*10000));
+ let modifier=BigInt(Math.round(taxOpinionModifier(city.localOpinion)*10000))+BigInt(policyBp);
  for(const x of city.modifiersBp){if(!Number.isSafeInteger(x))throw Error('modifier pajak tidak valid');modifier+=BigInt(x);}
  const used=new Set();
  for(const m of city.activeModifiers){
@@ -33,6 +33,8 @@ function cityTaxExact(city,active,buildingIds){
 // hanya bangunan yang mampu beroperasi. Semua hasil dikomit sekaligus.
 export function calculateLimitedEconomyMonth(input){
  if(!input||typeof input!=='object'||!Number.isInteger(input.turn)||input.turn<1||input.turn>1212||!(input.lastProcessedTurn===null||Number.isInteger(input.lastProcessedTurn)&&input.lastProcessedTurn>=1&&input.lastProcessedTurn<input.turn)||!Array.isArray(input.cities)||!Array.isArray(input.buildings)||!Array.isArray(input.workshops))throw Error('state ekonomi tidak valid atau bulan sudah diproses');
+ // Jika disediakan, kebijakan diterapkan tepat sekali secara aditif.
+ const policyBp=input.taxPolicy==null?0:taxPolicyRule(input.taxPolicy).taxModifierBp;
  const initial=read(input.treasury), ids=new Set(), cityIds=new Set();
  for(const b of input.buildings){if(!b||typeof b.id!=='string'||!b.id||ids.has(b.id)||typeof b.enabled!=='boolean'||!Number.isSafeInteger(b.priority))throw Error('bangunan tidak valid');safe(b.costMilli,'biaya');ids.add(b.id);}
  for(const c of input.cities){if(!c||cityIds.has(c.id))throw Error('kota duplikat');cityIds.add(c.id);}
@@ -40,7 +42,7 @@ export function calculateLimitedEconomyMonth(input){
  for(const w of input.workshops){if(!w||typeof w.buildingId!=='string'||!ids.has(w.buildingId)||workshopIds.has(w.buildingId))throw Error('bengkel tidak valid');workshopIds.add(w.buildingId);}
  let active=new Set(input.buildings.filter(b=>b.enabled).map(b=>b.id)),tax,available,settlement;
  while(true){
-  tax=[0n,1n];for(const c of input.cities)tax=add(tax,cityTaxExact(c,active,ids));
+  tax=[0n,1n];for(const c of input.cities)tax=add(tax,cityTaxExact(c,active,ids,policyBp));
   available=add(initial,tax);const floor=available[0]/available[1];
   if(floor>BigInt(Number.MAX_SAFE_INTEGER))throw Error('kas terlalu besar');
   settlement=settleBuildingUpkeep({treasuryMilli:Number(floor),buildings:input.buildings.filter(b=>active.has(b.id)).map(({id,costMilli,priority})=>({id,costMilli,priority}))});

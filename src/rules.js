@@ -24,6 +24,16 @@ function opinion(value) {
   if (value < 0 || value > 100) throw new RangeError('opinion di luar 0–100');
   return value;
 }
+// PDF h.135 §22.2.5: modifier aditif dan perubahan Opinion per turn.
+const TAX_POLICIES=Object.freeze({
+ rendah:Object.freeze({taxModifierBp:-1000,opinionPerTurn:2,unrestChanceBp:0}),
+ normal:Object.freeze({taxModifierBp:0,opinionPerTurn:0,unrestChanceBp:0}),
+ tinggi:Object.freeze({taxModifierBp:1500,opinionPerTurn:-3,unrestChanceBp:500}),
+});
+export function taxPolicyRule(policy){
+ if(typeof policy!=='string'||!Object.hasOwn(TAX_POLICIES,policy))throw new RangeError('kebijakan pajak tidak valid');
+ return TAX_POLICIES[policy];
+}
 export function averageOpinion(values) {
   if (!Array.isArray(values)) throw new TypeError('values harus array');
   return values.length ? values.reduce((sum, x) => sum + opinion(x), 0) / values.length : null;
