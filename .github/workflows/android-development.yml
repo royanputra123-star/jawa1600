@@ -1,0 +1,53 @@
+name: Android development APK (bukan rilis game)
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK components
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Generate temporary testing-only signing key
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/jawa-testing.jks" -storepass testing123 -keypass testing123 -alias jawa-test -dname 'CN=Jawa1600 Development' -keyalg RSA -keysize 2048 -validity 3650 -noprompt
+          echo "JAWA_KEYSTORE=$RUNNER_TEMP/jawa-testing.jks" >> "$GITHUB_ENV"
+          echo "JAWA_STORE_PASSWORD=testing123" >> "$GITHUB_ENV"
+          echo "JAWA_KEY_ALIAS=jawa-test" >> "$GITHUB_ENV"
+          echo "JAWA_KEY_PASSWORD=testing123" >> "$GITHUB_ENV"
+      - name: Build debug and test-signed release APKs
+        working-directory: android
+        run: gradle --no-daemon assembleDebug assembleRelease
+      - name: Verify packaged assets
+        run: |
+          unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -F 'assets/web/index.html'
+          unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -F 'assets/assets/map/peta_47_wilayah.svg'
+          unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -F 'assets/assets/main game view/main-game-view-final-layout.svg'
+      - name: Verify APK signatures
+        run: |
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose android/app/build/outputs/apk/release/app-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jawa1600-development-apks
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14

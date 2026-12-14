@@ -1,0 +1,47 @@
+plugins { id 'com.android.application' }
+
+def generatedWebAssets = layout.buildDirectory.dir('generated/jawaAssets')
+def copyWebAssets = tasks.register('copyWebAssets', Sync) {
+    into generatedWebAssets
+    from('../../web') { into 'web' }
+    from('../../src') { into 'src' }
+    from('../../assets/main game view') {
+        include 'main-game-view-final-layout.svg'
+        into 'assets/main game view'
+    }
+    from('../../assets/map') {
+        include 'peta_47_wilayah.svg', 'wilayah_47.json'
+        into 'assets/map'
+    }
+}
+
+android {
+    namespace 'id.jawa1600.game'
+    compileSdk 35
+    buildToolsVersion "35.0.0"
+    defaultConfig {
+        applicationId 'id.jawa1600.game'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '0.1-development'
+    }
+    signingConfigs {
+        testRelease {
+            if (System.getenv('JAWA_KEYSTORE')) {
+                storeFile file(System.getenv('JAWA_KEYSTORE'))
+                storePassword System.getenv('JAWA_STORE_PASSWORD')
+                keyAlias System.getenv('JAWA_KEY_ALIAS')
+                keyPassword System.getenv('JAWA_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('JAWA_KEYSTORE')) signingConfig signingConfigs.testRelease
+        }
+    }
+    sourceSets.main.assets.srcDir generatedWebAssets
+}
+tasks.named('preBuild').configure { dependsOn copyWebAssets }

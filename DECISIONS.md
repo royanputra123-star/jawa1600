@@ -23,3 +23,9 @@ Nomor halaman di sini adalah **halaman fisik PDF**, bukan nomor halaman yang dic
 - Angka dan efek lain yang bertentangan dalam naskah lama masih memerlukan audit sistematis seluruh tabel, karakter dan event. Jangan menyimpulkan daftar di atas sudah lengkap.
 - Identitas kota/desa tiap poligon, kepemilikan awal, pelabuhan dan edge laut harus diverifikasi; tujuh ibu kota kanonis belum terpetakan. Dokumen revisi h. 109 mensyaratkan permintaan koordinat atau persetujuan jika peta tidak cukup.
 - Ketepatan visual overlay dan apakah latar sudah bersih dari objek ganda harus diuji di aplikasi yang sesungguhnya; keberadaan file bukan bukti integrasi UI.
+
+## Lanjutan: pemetaan, militer dan Android
+
+- Peta 47 wilayah memiliki jenis dan graf darat, tetapi tidak memiliki pemetaan identitas ke tabel kanonis. `region-mapping-template.csv` dibiarkan kosong pada kolom identitas; jenis yang sudah ada hanya label dari JSON peta. Pemetaan dan operasi yang belum diverifikasi tidak diaktifkan (revisi h. 109).
+- Dalam kalkulasi perlengkapan dengan lebih banyak blok tier campuran daripada jumlah blok prajurit, sumber tidak menetapkan prioritas otomatis. Implementasi menolak input ambigu sampai pemanggil memberi alokasi yang eksplisit (sumber h. 127 dan 135).
+- Android saat ini adalah pembaca data pengembangan, bukan game atau release final. Build release pengujian ditandatangani dengan kunci sementara dari workflow dan tidak boleh dianggap tanda tangan produksi.
