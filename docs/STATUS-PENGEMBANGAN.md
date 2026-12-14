@@ -12,7 +12,7 @@ Pemeriksaan sumber pemetaan mencakup seluruh file terlacak, JSON dan layer/metad
 
 - Validasi peta dan geometri; 47 poligon dan 90 edge darat sesuai audit sebelumnya.
 - Kalender, data dasar 25 kota dan 22 desa, fungsi murni pajak, opinion, risiko pemberontakan, transfer dan probabilitas diplomasi.
-- Wadah penyimpanan terversi, undian deterministik, satu langkah pergerakan; kini juga kerangka sepuluh fase dengan penghentian event, validasi wilayah sebagian, rumus perlengkapan dan bengkel.
+- Wadah penyimpanan terversi, undian deterministik, satu langkah pergerakan; kini juga kerangka sepuluh fase dengan penghentian event, validasi wilayah sebagian, rumus perlengkapan dan bengkel, serta aktivasi tahunan Barat dan WB-01–04 secara parsial.
 - Unit dan integration test terbatas termasuk event cadangan + save di tengah turn; loop 1.212 turn menggunakan handler/data uji, **bukan simulasi kampanye nyata**.
 
 ## Fondasi, bukan fitur game lengkap
@@ -24,7 +24,7 @@ Pemeriksaan sumber pemetaan mencakup seluruh file terlacak, JSON dan layer/metad
 
 ## Belum dibuat
 
-Skenario dan state lengkap; sebagian besar sistem ekonomi/pemerintahan, karakter/suksesi/aristokrat, diplomasi, perang, seluruh katalog event, ancaman Barat, integrasi peta, save kampanye, kontrol pemain, balancing, pengujian emulator dan release final. Workflow Android menghasilkan build *development* jika berhasil; artefaknya tidak menunjukkan bahwa game telah selesai.
+Skenario dan state lengkap; sebagian besar sistem ekonomi/pemerintahan, karakter/suksesi/aristokrat, diplomasi, perang, sebagian besar katalog event, sebagian besar ancaman Barat, integrasi peta, save kampanye, kontrol pemain, balancing, pengujian emulator dan release final. Workflow Android menghasilkan build *development* jika berhasil; artefaknya tidak menunjukkan bahwa game telah selesai.
 
 ## Kekurangan/risiko
 

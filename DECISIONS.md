@@ -31,3 +31,4 @@ Nomor halaman di sini adalah **halaman fisik PDF**, bukan nomor halaman yang dic
 - Android saat ini adalah pembaca data pengembangan, bukan game atau release final. Build release pengujian ditandatangani dengan kunci sementara dari workflow dan tidak boleh dianggap tanda tangan produksi.
 
 - Sumber lama h.110 mencantumkan rute laut Surabaya–Tuban, Surabaya–Bangkalan, Denpasar–Banyuwangi, dan Semarang–Tegal. Rute-rute ini dicatat sebagai kandidat, bukan edge aktif: revisi h.109 mensyaratkan pemetaan poligon dan verifikasi daerah pesisir/pelabuhan.
+- Perubahan tahunan empat kekuatan Barat dan WB-01–04 berasal dari revisi h.61. Modul baru hanya mencakup keempat event pembuka ini; 31 event lain, ultimatum, perang, dan pendaratan belum dikerjakan. State opini awal dan kas Barat tidak dibuat-buat: harus disuplai dari skenario kanonis.
