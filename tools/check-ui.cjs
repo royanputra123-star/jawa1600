@@ -22,6 +22,14 @@ const assert = require('node:assert/strict');
      const point=await page.locator('#map').evaluate(o=>{const r=o.getBoundingClientRect(),scale=Math.min(r.width/1920,r.height/1080);return {x:r.x+(r.width-1920*scale)/2+236.4*scale,y:r.y+(r.height-1080*scale)/2+431.3*scale};});
      await page.mouse.click(point.x,point.y);
      assert.ok((await page.locator('#region-info').textContent()).includes('region-01'));
+     const before=await page.evaluate(()=>JSON.stringify(localStorage));
+     for(const [name,value] of Object.entries({troops:'4500',w1:'5000',w2:'2100',w3:'1000',a1:'2000',a2:'1000',a3:'3000'}))await page.locator(`#equipment-preview-form [name=${name}]`).fill(value);
+     await page.getByRole('button',{name:'Hitung pratinjau'}).click();
+     assert.match(await page.locator('#equipment-result').textContent(),/Blok 4.*Senjata: T1 1, T2 2, T3 1, tanpa 0.*Zirah: T1 0, T2 1, T3 3, tanpa 0.*ATK 88.*DEF 71/);
+     await page.locator('#equipment-preview-form [name=troops]').fill('10001');
+     await page.getByRole('button',{name:'Hitung pratinjau'}).click();
+     assert.match(await page.locator('#equipment-result').textContent(),/Tidak dapat menghitung/);
+     assert.equal(await page.evaluate(()=>JSON.stringify(localStorage)),before);
     }
     await page.locator('#close').click();assert.equal(await page.locator('#overlay').isVisible(),false);
    }

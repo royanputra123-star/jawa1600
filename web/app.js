@@ -2,6 +2,7 @@ import {CITIES} from '../src/cities.js';
 import {VILLAGES} from '../src/villages.js';
 import {validateMap} from '../src/map-system.js';
 import {equipmentSpec} from '../src/industry-system.js';
+import {slotEquipmentDetails,slotStats} from '../src/military-system.js';
 import {PLAYER, FOREIGN_KINGDOMS, loadLedger} from '../src/diplomatic-ledger.js';
 import {DRAFT_KEY, V5_DRAFT_KEY, V4_DRAFT_KEY, V3_DRAFT_KEY, PREVIOUS_DRAFT_KEY, LEGACY_DRAFT_KEY, newCampaignDraft, campaignGift, campaignMission, campaignWorkshopPlan, previewCampaignGift, campaignDraftFromLedger, saveCampaignDraft, loadCampaignDraft, restoreCampaignDraft} from '../src/campaign-state.js';
 
@@ -100,8 +101,29 @@ function showBook(){
  if(campaign && campaign.diplomacy.mission)content.append(e('p',`Diplomat Ki Wira Candra bertugas di ${campaign.diplomacy.mission.target}.`));
  if(campaign){content.append(e('p','Profil pemimpin kota/desa dan jenderal berasal dari tabel sumber; hubungan wangsa, kelayakan jabatan, serta penempatan pasukan belum diverifikasi.'));content.append(e('h2','Opinion keluarga (parsial)'),table(['Wangsa','Opinion'],campaign.families.map(f=>[f.name,f.opinion])));content.append(e('h2','Karakter yang ditranskripsi'),table(['Nama','Jabatan / hubungan','Usia','K','Status'],campaign.characters.map(c=>[c.name,c.role??(c.relationship?`${c.relationship} · ${c.family}`:`Profil sumber: ${c.sourceRole}${c.sourceLocationId?' '+c.sourceLocationId:''}${c.retiredCity?' (kota dihapus; kandidat bebas)':''}`),c.age,c.intelligence,c.alive===true&&c.age>=16&&c.imprisoned===false?'Hidup · dewasa · bebas':c.appointmentStatus==='free-candidate'?'Kandidat bebas':'Belum ditetapkan'])));}
 }
+// Kalkulator tidak mengasumsikan pasukan atau inventaris awal kampanye.
+function showEquipmentPreview(){
+ content.append(e('h2','Pratinjau perlengkapan satu slot'));
+ content.append(e('p','Masukkan angka sendiri untuk pratinjau. Ini bukan pasukan atau stok kampanye, tidak merekrut dan tidak disimpan.'));
+ const form=e('form');form.id='equipment-preview-form';form.noValidate=true;
+ const fields=[['troops','Prajurit'],['w1','Senjata T1'],['w2','Senjata T2'],['w3','Senjata T3'],['a1','Zirah T1'],['a2','Zirah T2'],['a3','Zirah T3']];
+ for(const [name,text] of fields){const label=e('label',text),input=e('input');input.type='number';input.inputMode='numeric';input.min='0';input.step='1';input.name=name;input.required=true;if(name==='troops')input.max='10000';label.append(input);form.append(label);}
+ const submit=e('button','Hitung pratinjau');submit.type='submit';form.append(submit);
+ const result=e('p','Masukkan seluruh jumlah untuk melihat rincian.');result.id='equipment-result';result.setAttribute('aria-live','polite');form.append(result);content.append(form);
+ form.addEventListener('submit',ev=>{ev.preventDefault();try{
+  const inputs=fields.map(([name])=>form.elements.namedItem(name));
+  if(inputs.some(input=>!input.validity.valid||!/^\d+$/.test(input.value)))throw Error('jumlah harus bilangan bulat non-negatif; prajurit maksimal 10.000');
+  const values=inputs.map(input=>Number(input.value));
+  if(values.some(n=>!Number.isSafeInteger(n)))throw Error('jumlah terlalu besar');
+  const data={troops:values[0],weapons:values.slice(1,4),armour:values.slice(4,7)};
+  const detail=slotEquipmentDetails(data),stats=slotStats(data);
+  const line=x=>`T1 ${x.active[0]}, T2 ${x.active[1]}, T3 ${x.active[2]}, tanpa ${x.unarmedBlocks}`;
+  result.textContent=`Blok ${detail.blocks} · Senjata: ${line(detail.weapons)} · Zirah: ${line(detail.armour)} · ATK ${stats.atk} · DEF ${stats.def}`;
+ }catch(err){result.textContent=`Tidak dapat menghitung: ${err.message}`;}});
+}
 async function showMap(){
  content.append(document.querySelector('#map-template').content.cloneNode(true));
+ showEquipmentPreview();
  const mapObject=content.querySelector('#map'), info=content.querySelector('#region-info');
  let map;
  try {const response=await fetch('../assets/map/wilayah_47.json');if(!response.ok)throw Error('file tidak dapat dimuat');map=await response.json();const errors=validateMap(map);if(errors.length)throw Error(errors.join('; '));}
