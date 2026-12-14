@@ -2,9 +2,10 @@ import {CITIES} from '../src/cities.js';
 import {VILLAGES} from '../src/villages.js';
 import {validateMap} from '../src/map-system.js';
 import {equipmentSpec} from '../src/industry-system.js';
+import {taxPolicyRule} from '../src/rules.js';
 import {slotEquipmentDetails,slotStats} from '../src/military-system.js';
 import {PLAYER, FOREIGN_KINGDOMS, loadLedger} from '../src/diplomatic-ledger.js';
-import {DRAFT_KEY, V5_DRAFT_KEY, V4_DRAFT_KEY, V3_DRAFT_KEY, PREVIOUS_DRAFT_KEY, LEGACY_DRAFT_KEY, newCampaignDraft, campaignGift, campaignMission, campaignWorkshopPlan, previewCampaignGift, campaignDraftFromLedger, saveCampaignDraft, loadCampaignDraft, restoreCampaignDraft} from '../src/campaign-state.js';
+import {DRAFT_KEY, V6_DRAFT_KEY, V5_DRAFT_KEY, V4_DRAFT_KEY, V3_DRAFT_KEY, PREVIOUS_DRAFT_KEY, LEGACY_DRAFT_KEY, newCampaignDraft, campaignGift, campaignMission, campaignWorkshopPlan, campaignTaxPolicy, previewCampaignGift, campaignDraftFromLedger, saveCampaignDraft, loadCampaignDraft, restoreCampaignDraft} from '../src/campaign-state.js';
 
 const overlay=document.querySelector('#overlay'), title=document.querySelector('#panel-title'), content=document.querySelector('#panel-content');
 const scene=document.querySelector('#scene'), close=document.querySelector('#close');
@@ -24,7 +25,7 @@ function button(label,fn){const b=e('button',label);b.type='button';b.addEventLi
 function ledgerControls(){
  addNotice('Draft state parsial Januari 1500, bukan kampanye atau save game lengkap. Turn, ekonomi bulanan, surat, perang dan kondisi menang/kalah belum aktif. Catatan lama dapat dimuat tanpa dihapus.');
  const actions=e('div',undefined,'map-actions');
- actions.append(button('Mulai catatan baru',()=>{try{if((campaign || localStorage.getItem(DRAFT_KEY)!==null || localStorage.getItem(V5_DRAFT_KEY)!==null || localStorage.getItem(V4_DRAFT_KEY)!==null || localStorage.getItem(V3_DRAFT_KEY)!==null || localStorage.getItem(PREVIOUS_DRAFT_KEY)!==null || localStorage.getItem(LEGACY_DRAFT_KEY)!==null) && !confirm('Mulai ulang draft tersimpan? Catatan lama tidak dihapus.'))return;const next=newCampaignDraft();saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal menyimpan: '+err.message;}}));
+ actions.append(button('Mulai catatan baru',()=>{try{if((campaign || localStorage.getItem(DRAFT_KEY)!==null || localStorage.getItem(V6_DRAFT_KEY)!==null || localStorage.getItem(V5_DRAFT_KEY)!==null || localStorage.getItem(V4_DRAFT_KEY)!==null || localStorage.getItem(V3_DRAFT_KEY)!==null || localStorage.getItem(PREVIOUS_DRAFT_KEY)!==null || localStorage.getItem(LEGACY_DRAFT_KEY)!==null) && !confirm('Mulai ulang draft tersimpan? Catatan lama tidak dihapus.'))return;const next=newCampaignDraft();saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal menyimpan: '+err.message;}}));
  actions.append(button('Muat catatan tersimpan',()=>{try{let next=loadCampaignDraft(localStorage);if(!next){const old=loadLedger(localStorage);if(!old)throw Error('belum ada catatan');next=campaignDraftFromLedger(old);saveCampaignDraft(localStorage,next);}campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal memuat: '+err.message;}}));
  actions.append(button('Pulihkan cadangan',()=>{try{if(!confirm('Pulihkan cadangan terakhir yang valid? Perubahan setelah cadangan akan hilang.'))return;const next=restoreCampaignDraft(localStorage);campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal memulihkan: '+err.message;}}));
  content.append(actions);const message=e('p','', 'notice');message.setAttribute('role','status');content.append(message);
@@ -70,10 +71,26 @@ function show(panel){
  lastFocused=document.activeElement;title.textContent=names[panel];content.replaceChildren();
  if(panel==='governance') showBook();
  if(panel==='military') showMap();
- if(panel==='law'){addNotice('Sistem hukum, kebijakan, dekret, dan pengadilan belum terintegrasi. Tidak ada keputusan yang dapat diambil dalam versi ini.');if(campaign)content.append(e('p',`Supremasi Hukum: ${campaign.points.law??'belum tersedia'}`));}
- if(panel==='finance'){addNotice('Perdagangan dan anggaran belum terintegrasi. Kas berikut hanya catatan diplomasi parsial, bukan state kampanye.');if(campaign){content.append(e('p',`Kas Singasari: ${money(campaign.diplomacy.kingdoms[PLAYER].coinsMilli)} koin`));const plan=campaign.workshopPlans[5];if(plan)content.append(e('p',`Pilihan bengkel Malang: ${plan.category} T${plan.itemTier} (belum diproduksi).`));}else content.append(e('p','Mulai atau muat catatan pada panel Merpati.'));}
+ if(panel==='law')showLaw();
+ if(panel==='finance'){addNotice('Perdagangan dan anggaran belum terintegrasi. Kas berikut hanya catatan diplomasi parsial, bukan state kampanye.');if(campaign){content.append(e('p',`Kas Singasari: ${money(campaign.diplomacy.kingdoms[PLAYER].coinsMilli)} koin`));if(campaign.taxPolicy)content.append(e('p',`Kebijakan pajak: ${campaign.taxPolicy} (perhitungan bulanan belum aktif).`));const plan=campaign.workshopPlans[5];if(plan)content.append(e('p',`Pilihan bengkel Malang: ${plan.category} T${plan.itemTier} (belum diproduksi).`));}else content.append(e('p','Mulai atau muat catatan pada panel Merpati.'));}
  if(panel==='correspondence')showDiplomacy();
  overlay.hidden=false;close.focus();
+}
+function showLaw(){
+ addNotice('Undang-undang, dekret dan pengadilan belum terintegrasi. Kebijakan pajak dapat ditetapkan pada draft; pajak dan perubahan Opinion bulanan belum diproses.');
+ if(!campaign){content.append(e('p','Mulai atau muat catatan pada panel Merpati.'));return;}
+ content.append(e('p',`Supremasi Hukum: ${campaign.points.law}`));
+ content.append(e('h2','Kebijakan pajak'));
+ const current=e('p',`Kebijakan: ${campaign.taxPolicy??'belum ditetapkan'} · Legitimasi: ${campaign.points.legitimacy}`);current.id='tax-policy-current';content.append(current);
+ const form=e('form');form.id='tax-policy-form';const label=e('label','Pilihan '),select=e('select');select.name='policy';
+ for(const [id,labelText] of [['rendah','Rendah'],['normal','Normal'],['tinggi','Tinggi']]){const o=e('option',labelText);o.value=id;select.append(o);}if(campaign.taxPolicy)select.value=campaign.taxPolicy;label.append(select);form.append(label);
+ const effect=e('p');effect.id='tax-policy-effect';effect.setAttribute('aria-live','polite');
+ function update(){const r=taxPolicyRule(select.value),signed=n=>n>0?`+${n}`:String(n);effect.textContent=`Biaya 2 Legitimasi · pajak ${signed(r.taxModifierBp/100)}% · Opinion ${signed(r.opinionPerTurn)} per turn · risiko kerusuhan ${signed(r.unrestChanceBp/100)} poin persentase. Efek per turn belum berjalan.`;}
+ select.addEventListener('change',update);update();
+ const submit=e('button','Tetapkan kebijakan');submit.type='submit';submit.disabled=campaign.taxPolicySetTurn===campaign.turn;
+ const message=e('p',submit.disabled?'Kebijakan sudah ditetapkan pada turn ini.':'');message.id='tax-policy-status';message.setAttribute('role','status');
+ form.append(effect,submit,message);content.append(form);
+ form.addEventListener('submit',ev=>{ev.preventDefault();try{const next=campaignTaxPolicy(campaign,select.value);saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('law');}catch(err){message.textContent='Kebijakan tidak ditetapkan: '+err.message;}});
 }
 function table(headers,rows){const wrap=e('div',undefined,'table-wrap'),t=e('table'),head=e('thead'),tr=e('tr');for(const h of headers)tr.append(e('th',h));head.append(tr);t.append(head);const body=e('tbody');for(const row of rows){const line=e('tr');for(const c of row)line.append(e('td',String(c)));body.append(line);}t.append(body);wrap.append(t);return wrap;}
 function showWorkshop(){
