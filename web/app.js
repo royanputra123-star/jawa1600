@@ -7,7 +7,7 @@ import {estimateCityTax} from '../src/monthly-economy.js';
 import {formatMarketPrice} from '../src/economy-system.js';
 import {slotEquipmentDetails,slotStats} from '../src/military-system.js';
 import {PLAYER, FOREIGN_KINGDOMS, loadLedger} from '../src/diplomatic-ledger.js';
-import {DRAFT_KEY, V7_DRAFT_KEY, V6_DRAFT_KEY, V5_DRAFT_KEY, V4_DRAFT_KEY, V3_DRAFT_KEY, PREVIOUS_DRAFT_KEY, LEGACY_DRAFT_KEY, newCampaignDraft, campaignGift, campaignMission, campaignWorkshopPlan, campaignTaxPolicy, campaignRoyalConversion, previewCampaignGift, campaignDraftFromLedger, saveCampaignDraft, loadCampaignDraft, restoreCampaignDraft} from '../src/campaign-state.js';
+import {DRAFT_KEY, V8_DRAFT_KEY, V7_DRAFT_KEY, V6_DRAFT_KEY, V5_DRAFT_KEY, V4_DRAFT_KEY, V3_DRAFT_KEY, PREVIOUS_DRAFT_KEY, LEGACY_DRAFT_KEY, newCampaignDraft, campaignGift, campaignMission, campaignWorkshopPlan, campaignTaxPolicy, campaignRoyalConversion, campaignWorkshopPurchase, workshopInputQuote, campaignRecruitment, recruitmentCostMilli, previewCampaignGift, campaignDraftFromLedger, saveCampaignDraft, loadCampaignDraft, restoreCampaignDraft} from '../src/campaign-state.js';
 
 const overlay=document.querySelector('#overlay'), title=document.querySelector('#panel-title'), content=document.querySelector('#panel-content');
 const scene=document.querySelector('#scene'), close=document.querySelector('#close');
@@ -27,7 +27,7 @@ function button(label,fn){const b=e('button',label);b.type='button';b.addEventLi
 function ledgerControls(){
  addNotice('Draft state parsial Januari 1500, bukan kampanye atau save game lengkap. Turn, ekonomi bulanan, surat, perang dan kondisi menang/kalah belum aktif. Catatan lama dapat dimuat tanpa dihapus.');
  const actions=e('div',undefined,'map-actions');
- actions.append(button('Mulai catatan baru',()=>{try{if((campaign || localStorage.getItem(DRAFT_KEY)!==null || localStorage.getItem(V7_DRAFT_KEY)!==null || localStorage.getItem(V6_DRAFT_KEY)!==null || localStorage.getItem(V5_DRAFT_KEY)!==null || localStorage.getItem(V4_DRAFT_KEY)!==null || localStorage.getItem(V3_DRAFT_KEY)!==null || localStorage.getItem(PREVIOUS_DRAFT_KEY)!==null || localStorage.getItem(LEGACY_DRAFT_KEY)!==null) && !confirm('Mulai ulang draft tersimpan? Catatan lama tidak dihapus.'))return;const next=newCampaignDraft();saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal menyimpan: '+err.message;}}));
+ actions.append(button('Mulai catatan baru',()=>{try{if((campaign || localStorage.getItem(DRAFT_KEY)!==null || localStorage.getItem(V8_DRAFT_KEY)!==null || localStorage.getItem(V7_DRAFT_KEY)!==null || localStorage.getItem(V6_DRAFT_KEY)!==null || localStorage.getItem(V5_DRAFT_KEY)!==null || localStorage.getItem(V4_DRAFT_KEY)!==null || localStorage.getItem(V3_DRAFT_KEY)!==null || localStorage.getItem(PREVIOUS_DRAFT_KEY)!==null || localStorage.getItem(LEGACY_DRAFT_KEY)!==null) && !confirm('Mulai ulang draft tersimpan? Catatan lama tidak dihapus.'))return;const next=newCampaignDraft();saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal menyimpan: '+err.message;}}));
  actions.append(button('Muat catatan tersimpan',()=>{try{let next=loadCampaignDraft(localStorage);if(!next){const old=loadLedger(localStorage);if(!old)throw Error('belum ada catatan');next=campaignDraftFromLedger(old);saveCampaignDraft(localStorage,next);}campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal memuat: '+err.message;}}));
  actions.append(button('Pulihkan cadangan',()=>{try{if(!confirm('Pulihkan cadangan terakhir yang valid? Perubahan setelah cadangan akan hilang.'))return;const next=restoreCampaignDraft(localStorage);campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal memulihkan: '+err.message;}}));
  content.append(actions);const message=e('p','', 'notice');message.setAttribute('role','status');content.append(message);
@@ -128,6 +128,18 @@ function showWorkshop(){
  category.addEventListener('change',update);tier.addEventListener('change',update);update();
  const submit=e('button','Simpan pilihan bengkel');submit.type='submit';form.append(categoryLabel,tierLabel,preview,submit,status);content.append(form);
  form.addEventListener('submit',ev=>{ev.preventDefault();try{const next=campaignWorkshopPlan(campaign,5,category.value,Number(tier.value));saveCampaignDraft(localStorage,next);campaign=next;status.textContent=`Pilihan tersimpan: ${category.value} T${tier.value}. Belum diproduksi.`;}catch(err){status.textContent='Pilihan tidak disimpan: '+err.message;}});
+ content.append(e('h3','Beli bahan bengkel · aturan playtest sementara'));
+ content.append(e('p','Pembelian langsung tanpa batas pada harga dasar PDF: Besi 0.020 dan Batu bara 0.012 koin/unit, tanpa biaya transaksi. Ini asumsi playtest, bukan perdagangan atau harga dinamis.'));
+ const purchase=e('form');purchase.id='workshop-purchase-form';const materialLabel=e('label','Bahan '),material=e('select');material.name='material';
+ for(const [id,text] of [['iron','Besi'],['coal','Batu bara']]){const o=e('option',text);o.value=id;material.append(o);}materialLabel.append(material);
+ const quantityLabel=e('label','Jumlah unit '),quantity=e('input');quantity.type='number';quantity.name='quantity';quantity.min='1';quantity.step='1';quantity.required=true;quantity.value='100';quantityLabel.append(quantity);
+ const quote=e('p');quote.id='workshop-purchase-quote';quote.setAttribute('aria-live','polite');
+ const feedback=e('p');feedback.id='workshop-purchase-status';feedback.setAttribute('role','status');
+ const updateQuote=()=>{try{const q=workshopInputQuote(material.value,Number(quantity.value));quote.textContent=`Total ${money(q.costMilli)} koin; kas ${money(campaign.diplomacy.kingdoms[PLAYER].coinsMilli)} koin.`;}catch{quote.textContent='Jumlah tidak valid.';}};
+ material.addEventListener('change',updateQuote);quantity.addEventListener('input',updateQuote);updateQuote();
+ const buy=e('button','Beli bahan');buy.type='submit';purchase.append(materialLabel,quantityLabel,quote,buy,feedback);content.append(purchase);
+ purchase.addEventListener('submit',ev=>{ev.preventDefault();try{const next=campaignWorkshopPurchase(campaign,material.value,Number(quantity.value));saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('governance');}catch(err){feedback.textContent='Pembelian gagal: '+err.message;}});
+
 }
 function showRoyalConversion(){
  const cities=campaign.cities.filter(c=>c.kingdom===PLAYER&&c.status==='kadipaten');
@@ -174,8 +186,24 @@ function showEquipmentPreview(){
   result.textContent=`Blok ${detail.blocks} · Senjata: ${line(detail.weapons)} · Zirah: ${line(detail.armour)} · ATK ${stats.atk} · DEF ${stats.def}`;
  }catch(err){result.textContent=`Tidak dapat menghitung: ${err.message}`;}});
 }
+function showRecruitment(){
+ if(!campaign)return;
+ content.append(e('h2','Rekrutmen kota'));
+ content.append(e('p',`Pasukan awal kerajaan: ${campaign.military.initialTroops} prajurit; lokasi awal belum ditetapkan. Mereka belum dapat dikerahkan. Batch berisi 1.000 orang dan memerlukan 4 turn; antrean maksimal tiga per kota. Turn dan penyelesaian pelatihan belum aktif.`));
+ const form=e('form');form.id='recruitment-form';const label=e('label','Kota '),select=e('select');select.name='city';
+ for(const city of campaign.cities.filter(c=>c.kingdom===PLAYER)){const o=e('option',city.name);o.value=String(city.id);select.append(o);}label.append(select);
+ const details=e('p');details.id='recruitment-quote';details.setAttribute('aria-live','polite');
+ const update=()=>{const city=campaign.cities.find(c=>c.id===Number(select.value)),queue=campaign.military.recruitment[city.id]??[],cost=recruitmentCostMilli(city);details.textContent=`Biaya batch mulai sekarang ${money(cost)} koin · antrean ${queue.length}/3. Batch menunggu tidak dibayar sebelum mulai.`;};
+ select.addEventListener('change',update);update();
+ const submit=e('button','Antrekan 1.000 prajurit');submit.type='submit';const status=e('p');status.id='recruitment-status';status.setAttribute('role','status');form.append(label,details,submit,status);content.append(form);
+ form.addEventListener('submit',ev=>{ev.preventDefault();try{const next=campaignRecruitment(campaign,Number(select.value));saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('military');}catch(err){status.textContent='Rekrutmen gagal: '+err.message;}});
+ const rows=[];
+ for(const [id,queue] of Object.entries(campaign.military.recruitment))for(const [index,batch] of queue.entries())rows.push([campaign.cities.find(c=>c.id===Number(id)).name,index+1,batch.startedTurn===null?'Menunggu':`Mulai turn ${batch.startedTurn} · selesai turn ${batch.dueTurn}`,money(batch.paidMilli)]);
+ if(rows.length)content.append(table(['Kota','Antrean','Status','Dibayar'],rows));
+}
 async function showMap(){
  content.append(document.querySelector('#map-template').content.cloneNode(true));
+ showRecruitment();
  showEquipmentPreview();
  const mapObject=content.querySelector('#map'), info=content.querySelector('#region-info');
  let map;
