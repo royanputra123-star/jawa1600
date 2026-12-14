@@ -64,18 +64,20 @@ const assert = require('node:assert/strict');
    await page.locator('#close').click();
    await page.locator('nav [data-panel="governance"]').click();
    assert.match(await page.locator('#panel-content').textContent(),/Brawijaya/);
+   assert.match(await page.locator('#panel-content').textContent(),/Rakryan Kusuma Jaya/);
+   assert.match(await page.locator('#panel-content').textContent(),/Ki Tanu Rasa/);
    assert.match(await page.locator('#panel-content').textContent(),/bertugas di Mataram/);
    assert.match(await page.locator('#panel-content').textContent(),/62/);
    await page.locator('#close').click();
    // Data draft yang rusak tidak menggantikan state yang sedang digunakan.
-   await page.evaluate(()=>{const key='jawa1600.campaign-draft.v3';const s=JSON.parse(localStorage.getItem(key));s.date.month=2;localStorage.setItem(key,JSON.stringify(s));});
+   await page.evaluate(()=>{const key='jawa1600.campaign-draft.v4';const s=JSON.parse(localStorage.getItem(key));s.date.month=2;localStorage.setItem(key,JSON.stringify(s));});
    await page.locator('nav [data-panel="correspondence"]').click();
    await page.getByRole('button',{name:'Muat catatan tersimpan'}).click();
    assert.match(await page.locator('[role=status]').textContent(),/Gagal memuat/);
    assert.match(await page.locator('.hud').textContent(),/20\.000/);
    await page.locator('#close').click();
    // Impor satu kali catatan lama tanpa menghapus data lama.
-   await page.evaluate(()=>{localStorage.removeItem('jawa1600.campaign-draft.v3');localStorage.setItem('jawa1600.partial-diplomatic-ledger.v1',JSON.stringify({version:1,kind:'partial-diplomatic-ledger',turn:1,date:{year:1500,month:1},gifts:[{target:'Kadiri',amountMilli:40000}]}));});
+   await page.evaluate(()=>{localStorage.removeItem('jawa1600.campaign-draft.v4');localStorage.setItem('jawa1600.partial-diplomatic-ledger.v1',JSON.stringify({version:1,kind:'partial-diplomatic-ledger',turn:1,date:{year:1500,month:1},gifts:[{target:'Kadiri',amountMilli:40000}]}));});
    await page.locator('nav [data-panel="correspondence"]').click();
    await page.getByRole('button',{name:'Muat catatan tersimpan'}).click();
    assert.match(await page.locator('.hud').textContent(),/380\.000/);

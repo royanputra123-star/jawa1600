@@ -2,7 +2,7 @@ import {CITIES} from '../src/cities.js';
 import {VILLAGES} from '../src/villages.js';
 import {validateMap} from '../src/map-system.js';
 import {PLAYER, FOREIGN_KINGDOMS, loadLedger} from '../src/diplomatic-ledger.js';
-import {DRAFT_KEY, PREVIOUS_DRAFT_KEY, LEGACY_DRAFT_KEY, newCampaignDraft, campaignGift, campaignMission, previewCampaignGift, campaignDraftFromLedger, saveCampaignDraft, loadCampaignDraft} from '../src/campaign-state.js';
+import {DRAFT_KEY, V3_DRAFT_KEY, PREVIOUS_DRAFT_KEY, LEGACY_DRAFT_KEY, newCampaignDraft, campaignGift, campaignMission, previewCampaignGift, campaignDraftFromLedger, saveCampaignDraft, loadCampaignDraft} from '../src/campaign-state.js';
 
 const overlay=document.querySelector('#overlay'), title=document.querySelector('#panel-title'), content=document.querySelector('#panel-content');
 const scene=document.querySelector('#scene'), close=document.querySelector('#close');
@@ -21,7 +21,7 @@ function button(label,fn){const b=e('button',label);b.type='button';b.addEventLi
 function ledgerControls(){
  addNotice('Draft state parsial Januari 1500, bukan kampanye atau save game lengkap. Turn, ekonomi bulanan, surat, perang dan kondisi menang/kalah belum aktif. Catatan lama dapat dimuat tanpa dihapus.');
  const actions=e('div',undefined,'map-actions');
- actions.append(button('Mulai catatan baru',()=>{try{if((campaign || localStorage.getItem(DRAFT_KEY)!==null || localStorage.getItem(PREVIOUS_DRAFT_KEY)!==null || localStorage.getItem(LEGACY_DRAFT_KEY)!==null) && !confirm('Mulai ulang draft tersimpan? Catatan lama tidak dihapus.'))return;const next=newCampaignDraft();saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal menyimpan: '+err.message;}}));
+ actions.append(button('Mulai catatan baru',()=>{try{if((campaign || localStorage.getItem(DRAFT_KEY)!==null || localStorage.getItem(V3_DRAFT_KEY)!==null || localStorage.getItem(PREVIOUS_DRAFT_KEY)!==null || localStorage.getItem(LEGACY_DRAFT_KEY)!==null) && !confirm('Mulai ulang draft tersimpan? Catatan lama tidak dihapus.'))return;const next=newCampaignDraft();saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal menyimpan: '+err.message;}}));
  actions.append(button('Muat catatan tersimpan',()=>{try{let next=loadCampaignDraft(localStorage);if(!next){const old=loadLedger(localStorage);if(!old)throw Error('belum ada catatan');next=campaignDraftFromLedger(old);saveCampaignDraft(localStorage,next);}campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal memuat: '+err.message;}}));
  content.append(actions);const message=e('p','', 'notice');message.setAttribute('role','status');content.append(message);
  return message;
@@ -74,10 +74,10 @@ function show(panel){
 function table(headers,rows){const wrap=e('div',undefined,'table-wrap'),t=e('table'),head=e('thead'),tr=e('tr');for(const h of headers)tr.append(e('th',h));head.append(tr);t.append(head);const body=e('tbody');for(const row of rows){const line=e('tr');for(const c of row)line.append(e('td',String(c)));body.append(line);}t.append(body);wrap.append(t);return wrap;}
 function showBook(){
  addNotice('Data bersumber dari dokumen; draft parsial belum merupakan kampanye yang dapat dimainkan. Opinion kota dan keluarga ditampilkan setelah draft dimulai atau dimuat.');
- content.append(e('h2','25 kota kanonis'),table(['ID','Kota','Kerajaan','Status','NPD','Opinion','Bangunan umum','Produksi khusus','Industri'],(campaign?.cities??CITIES).map(c=>[c.id,c.name,c.kingdom,c.status,c.npd,c.opinion??'—',c.profile?.buildings.join(', ')??'—',c.profile?.production??'—',c.profile?.industry??'—'])));
- content.append(e('h2','22 desa kanonis'),table(['ID','Desa','Kota induk','Pajak dasar'],(campaign?.villages??VILLAGES).map(v=>[v.id,v.name,(campaign?.cities??CITIES).find(c=>c.id===v.parentCityId)?.name??'—',v.baseTax])));
+ content.append(e('h2','25 kota kanonis'),table(['ID','Kota','Kerajaan','Status','NPD','Opinion','Profil pemimpin sumber','Bangunan umum','Produksi khusus','Industri'],(campaign?.cities??CITIES).map(c=>[c.id,c.name,c.kingdom,c.status,c.npd,c.opinion??'—',campaign?.characters.find(p=>p.sourceRole==='kota' && p.sourceLocationId===c.id && !p.retiredCity)?.name??'—',c.profile?.buildings.join(', ')??'—',c.profile?.production??'—',c.profile?.industry??'—'])));
+ content.append(e('h2','22 desa kanonis'),table(['ID','Desa','Kota induk','Pajak dasar','Kepala menurut sumber'],(campaign?.villages??VILLAGES).map(v=>[v.id,v.name,(campaign?.cities??CITIES).find(c=>c.id===v.parentCityId)?.name??'—',v.baseTax,campaign?.characters.find(p=>p.id===v.headId)?.name??'—'])));
  if(campaign && campaign.diplomacy.mission)content.append(e('p',`Diplomat Ki Wira Candra bertugas di ${campaign.diplomacy.mission.target}.`));
- if(campaign){content.append(e('h2','Opinion keluarga (parsial)'),table(['Wangsa','Opinion'],campaign.families.map(f=>[f.name,f.opinion])));content.append(e('h2','Karakter yang ditranskripsi'),table(['Nama','Jabatan / hubungan','Usia','K'],campaign.characters.map(c=>[c.name,c.role??`${c.relationship} · ${c.family}`,c.age,c.intelligence])));}
+ if(campaign){content.append(e('p','Profil pemimpin kota/desa dan jenderal berasal dari tabel sumber; hubungan wangsa, kelayakan jabatan, serta penempatan pasukan belum diverifikasi.'));content.append(e('h2','Opinion keluarga (parsial)'),table(['Wangsa','Opinion'],campaign.families.map(f=>[f.name,f.opinion])));content.append(e('h2','Karakter yang ditranskripsi'),table(['Nama','Jabatan / hubungan','Usia','K'],campaign.characters.map(c=>[c.name,c.role??(c.relationship?`${c.relationship} · ${c.family}`:`Profil sumber: ${c.sourceRole}${c.sourceLocationId?' '+c.sourceLocationId:''}${c.retiredCity?' (kota dihapus; jabatan belum diketahui)':''}`),c.age,c.intelligence])));}
 }
 async function showMap(){
  content.append(document.querySelector('#map-template').content.cloneNode(true));
