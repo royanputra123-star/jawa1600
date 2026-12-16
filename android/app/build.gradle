@@ -9,6 +9,12 @@ def copyWebAssets = tasks.register('copyWebAssets', Sync) {
         include 'main-game-view-final-layout.svg'
         into 'assets/main game view'
     }
+    // Hanya empat ilustrasi representatif yang dipakai direktori wangsa.
+    from('../../assets/karakter') {
+        include 'karakter anak2/pria anak 1.png', 'karakter anak2/wanita anak 1.png'
+        include 'karakter dewasa/pria dewasa 1.png', 'karakter dewasa/wanita dewasa 1.png'
+        into 'assets/karakter'
+    }
     from('../../assets/map') {
         include 'peta_47_wilayah.svg', 'wilayah_47.json'
         into 'assets/map'

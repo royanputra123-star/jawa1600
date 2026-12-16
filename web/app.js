@@ -1,3 +1,4 @@
+import {familyPortrait} from '../src/family-portraits.js';
 import {CITIES} from '../src/cities.js';
 import {VILLAGES} from '../src/villages.js';
 import {validateMap} from '../src/map-system.js';
@@ -173,7 +174,23 @@ function showBook(){
  content.append(e('h2','25 kota kanonis'),table(['ID','Kota','Kerajaan','Status','NPD','Opinion','Profil pemimpin sumber','Bangunan umum','Produksi khusus','Industri'],(campaign?.cities??CITIES).map(c=>[c.id,c.name,c.kingdom,c.status,c.npd,c.opinion??'—',campaign?.characters.find(p=>p.sourceRole==='kota' && p.sourceLocationId===c.id && !p.retiredCity)?.name??'—',c.profile?.buildings.join(', ')??'—',c.profile?.production??'—',c.profile?.industry??'—'])));
  content.append(e('h2','22 desa kanonis'),table(['ID','Desa','Kota induk','Pajak dasar','Kepala menurut sumber'],(campaign?.villages??VILLAGES).map(v=>[v.id,v.name,(campaign?.cities??CITIES).find(c=>c.id===v.parentCityId)?.name??'—',v.baseTax,campaign?.characters.find(p=>p.id===v.headId)?.name??'—'])));
  if(campaign && campaign.diplomacy.mission)content.append(e('p',`Diplomat Ki Wira Candra bertugas di ${campaign.diplomacy.mission.target}.`));
+ if(campaign)showFamilyPortraits();
  if(campaign){content.append(e('p','Profil pemimpin kota/desa dan jenderal berasal dari tabel sumber; hubungan wangsa, kelayakan jabatan, serta penempatan pasukan belum diverifikasi.'));content.append(e('h2','Opinion keluarga (parsial)'),table(['Wangsa','Opinion'],campaign.families.map(f=>[f.name,f.opinion])));content.append(e('h2','Karakter yang ditranskripsi'),table(['Nama','Jabatan / hubungan','Usia','K','Status'],campaign.characters.map(c=>[c.name,c.role??(c.relationship?`${c.relationship} · ${c.family}`:`Profil sumber: ${c.sourceRole}${c.sourceLocationId?' '+c.sourceLocationId:''}${c.retiredCity?' (kota dihapus; kandidat bebas)':''}`),c.age,c.intelligence,c.alive===true&&c.age>=16&&c.imprisoned===false?'Hidup · dewasa · bebas':c.appointmentStatus==='free-candidate'?'Kandidat bebas':'Belum ditetapkan'])));}
+}
+function showFamilyPortraits(){
+ content.append(e('h2','Anggota wangsa'));
+ content.append(e('p','Potret representatif sementara, bukan identifikasi historis. Jenis kelamin mengikuti uraian wangsa; gaya potret anak digunakan di bawah 18 tahun dan tidak mengubah aturan kedewasaan. Opinion adalah nilai keluarga, bukan individu.'));
+ const grid=e('div',undefined,'family-grid');grid.id='family-portraits';
+ for(const person of campaign.characters.filter(c=>c.family)){
+  const portrait=familyPortrait(person.id,person.age);if(!portrait)continue;
+  const card=e('article',undefined,'family-card'),image=e('img');
+  image.src=portrait.path;image.alt=`Ilustrasi representatif ${person.name}`;image.loading='lazy';
+  const detail=e('div');detail.append(e('strong',person.name),e('p',`${person.family} · ${person.relationship} · ${person.age} tahun · ${portrait.gender}`));
+  const family=campaign.families.find(f=>f.name===person.family);
+  detail.append(e('p',`Opinion keluarga: ${family?.opinion??'—'} · Kecerdasan: ${person.intelligence}`));
+  card.append(image,detail);grid.append(card);
+ }
+ content.append(grid);
 }
 // Kalkulator tidak mengasumsikan pasukan atau inventaris awal kampanye.
 function showEquipmentPreview(){
