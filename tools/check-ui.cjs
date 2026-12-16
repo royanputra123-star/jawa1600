@@ -3,11 +3,12 @@ const assert = require('node:assert/strict');
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined});
  try{
-  for(const viewport of [{width:1280,height:720},{width:390,height:844}]){
+  for(const viewport of [{width:1280,height:720},{width:844,height:390},{width:568,height:320},{width:390,height:844}]){
    const page=await browser.newPage({viewport});const errors=[];page.on('pageerror',e=>errors.push(e.message));
    await page.goto('http://127.0.0.1:8765/web/',{waitUntil:'load'});
    await page.evaluate(()=>localStorage.clear());
    await page.waitForFunction(()=>document.querySelector('#scene').contentDocument?.documentElement?.dataset.appBound==='true');
+   if(viewport.width>viewport.height && viewport.height<=500){const nav=await page.locator('nav').boundingBox();assert.ok(nav.y+nav.height<=viewport.height+1,'navigasi terpotong pada landscape');}
    for(const [panel,label] of [['governance','Buku'],['law','Palu'],['military','Peta'],['finance','Kantong emas'],['correspondence','Merpati']]){
     await page.locator(`nav [data-panel="${panel}"]`).click();
     assert.ok((await page.locator('#panel-title').textContent()).includes(label));
@@ -19,9 +20,36 @@ const assert = require('node:assert/strict');
      assert.notEqual(await page.locator('#map').evaluate(o=>o.contentDocument.documentElement.getAttribute('viewBox')),'0 0 1920 1080');
      await page.click('#zoom-reset');
      assert.equal(await page.locator('#map').evaluate(o=>o.contentDocument.documentElement.getAttribute('viewBox')),'0 0 1920 1080');
+     await page.locator('#map').scrollIntoViewIfNeeded();
      const point=await page.locator('#map').evaluate(o=>{const r=o.getBoundingClientRect(),scale=Math.min(r.width/1920,r.height/1080);return {x:r.x+(r.width-1920*scale)/2+236.4*scale,y:r.y+(r.height-1080*scale)/2+431.3*scale};});
      await page.mouse.click(point.x,point.y);
      assert.ok((await page.locator('#region-info').textContent()).includes('region-01'));
+     await page.locator('#scenario-region-select').selectOption('kota:5');
+     assert.match(await page.locator('#scenario-region-info').textContent(),/Malang.*Singasari.*Poligon belum terverifikasi/);
+     await page.locator('#scenario-region-select').selectOption('desa:1');
+     assert.match(await page.locator('#scenario-region-info').textContent(),/Sukodono.*Malang.*Singasari/);
+     // Sentuhan CDP menguji dua pointer nyata lewat jalur event browser, bukan memanggil fungsi zoom.
+     const previousInfo=await page.locator('#region-info').textContent();
+     await page.locator('#map').scrollIntoViewIfNeeded();
+     const rect=await page.locator('#map').boundingBox(),cx=rect.x+rect.width/2,cy=rect.y+rect.height/2;
+     const cdp=await page.context().newCDPSession(page);
+     await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx-30,y:cy,id:1},{x:cx+30,y:cy,id:2}]});
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx-65,y:cy,id:1},{x:cx+65,y:cy,id:2}]});
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+     const pinched=await page.locator('#map').evaluate(o=>o.contentDocument.documentElement.getAttribute('viewBox').split(' ').map(Number));
+     assert.ok(pinched[2]<1800 && pinched[2]>=240,`pinch tidak memperbesar: ${pinched}`);
+     assert.equal(await page.locator('#region-info').textContent(),previousInfo);
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:cx,y:cy,id:3}]});
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:cx+25,y:cy+10,id:3}]});
+     await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+     const panned=await page.locator('#map').evaluate(o=>o.contentDocument.documentElement.getAttribute('viewBox').split(' ').map(Number));
+     assert.ok(panned[0]!==pinched[0] || panned[1]!==pinched[1],`geser tidak mengubah posisi: ${panned}`);
+     assert.equal(await page.locator('#region-info').textContent(),previousInfo);
+     await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});await cdp.detach();
+     await page.click('#zoom-reset');
+     assert.equal(await page.locator('#map').evaluate(o=>o.contentDocument.documentElement.getAttribute('viewBox')),'0 0 1920 1080');
+
      const before=await page.evaluate(()=>JSON.stringify(localStorage));
      for(const [name,value] of Object.entries({troops:'4500',w1:'5000',w2:'2100',w3:'1000',a1:'2000',a2:'1000',a3:'3000'}))await page.locator(`#equipment-preview-form [name=${name}]`).fill(value);
      await page.getByRole('button',{name:'Hitung pratinjau'}).click();
@@ -44,6 +72,13 @@ const assert = require('node:assert/strict');
    await page.locator('nav [data-panel="correspondence"]').click();
    await page.getByRole('button',{name:'Mulai catatan baru'}).click();
    assert.match(await page.locator('.hud').textContent(),/420\.000.*Legitimasi 25.*Hukum 25.*Diplomasi 25/);
+   assert.equal(await page.locator('#end-turn').isDisabled(),true);
+   assert.equal(await page.locator('#metric-people').getAttribute('value'),'57.75');
+   assert.equal(await page.locator('#value-people').textContent(),'57.8');
+   assert.equal(await page.locator('#metric-nobles').getAttribute('value'),'53.5');
+   assert.equal(await page.locator('#metric-kingdoms').getAttribute('value'),'57.5');
+   assert.match(await page.locator('.hud').textContent(),/Januari 1500/);
+
    assert.equal(await page.locator('#scene').evaluate(o=>o.contentDocument.getElementById('royal-pigeon').getAttribute('data-state')),'empty');
    await page.locator('#close').click();
    await page.locator('nav [data-panel="law"]').click();
@@ -72,6 +107,7 @@ const assert = require('node:assert/strict');
    assert.match(await page.locator('#gift-preview').textContent(),/Transfer 400\.000 koin.*Opinion Kadiri \+6/);
    await page.locator('#gift-form button').click();
    assert.match(await page.locator('.hud').textContent(),/20\.000/);
+   assert.equal(await page.locator('#metric-kingdoms').getAttribute('value'),'58.5');
    assert.equal(await page.locator('#scene').evaluate(o=>o.contentDocument.getElementById('royal-treasury').getAttribute('data-state')),'empty');
    await page.locator('#gift-form input').fill('21');
    await page.locator('#gift-form button').click();
@@ -97,6 +133,8 @@ const assert = require('node:assert/strict');
    page.once('dialog',dialog=>dialog.accept());
    await page.getByRole('button',{name:'Ubah status kota'}).click();
    assert.match(await page.locator('.hud').textContent(),/Legitimasi 13/);
+   assert.equal(await page.locator('#metric-people').getAttribute('value'),'50.25');
+   assert.match(await page.getByRole('row',{name:/^5 Malang Singasari/}).textContent(),/62/);
    assert.match(await page.getByRole('row',{name:/^6 Batu Singasari/}).textContent(),/kerajaan.*24/);
    assert.equal(await page.locator('#royal-conversion-form').count(),0);
    await page.locator('#workshop-form select[name=category]').selectOption('zirah');
