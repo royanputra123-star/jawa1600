@@ -49,6 +49,8 @@ jobs:
         run: |
           unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -F 'assets/web/index.html'
           unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -F 'assets/assets/map/peta_47_wilayah.svg'
+          unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -F 'assets/assets/karakter/karakter dewasa/wanita dewasa 1.png'
+          unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -F 'assets/assets/karakter/karakter anak2/pria anak 1.png'
           unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -F 'assets/assets/main game view/main-game-view-final-layout.svg'
       - name: Verify APK signatures
         run: |
