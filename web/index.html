@@ -10,7 +10,19 @@
 <body>
 <header>
   <div><strong>JAWA 1600</strong><span>ARSIP PENGEMBANGAN · KAMPANYE BELUM TERSEDIA</span></div>
-  <div class="hud" aria-label="Status kerajaan">Kas — &nbsp; Legitimasi — &nbsp; Hukum — &nbsp; Diplomasi — &nbsp; Turn —</div>
+  <div class="status-area">
+    <div class="hud" aria-label="Status kerajaan">Kas — &nbsp; Legitimasi — &nbsp; Hukum — &nbsp; Diplomasi — &nbsp; Turn —</div>
+    <div class="metrics" aria-label="Indikator kerajaan">
+      <label>Rakyat <progress id="metric-people" max="100" value="0" aria-valuetext="Belum tersedia" aria-label="Rata-rata Opinion Rakyat kota legal"></progress><output id="value-people">—</output></label>
+      <label>Aristokrat <progress id="metric-nobles" max="100" value="0" aria-valuetext="Belum tersedia" aria-label="Opinion Aristokrat Singasari awal"></progress><output id="value-nobles">—</output></label>
+      <label>Kerajaan <progress id="metric-kingdoms" max="100" value="0" aria-valuetext="Belum tersedia" aria-label="Rata-rata Opinion kerajaan asing terhadap Singasari"></progress><output id="value-kingdoms">—</output></label>
+      <label>Legitimasi <progress id="metric-legitimacy" max="100" value="0" aria-valuetext="Belum tersedia" aria-label="Legitimasi"></progress><output id="value-legitimacy">—</output></label>
+      <label>Hukum <progress id="metric-law" max="100" value="0" aria-valuetext="Belum tersedia" aria-label="Supremasi Hukum"></progress><output id="value-law">—</output></label>
+      <label>Diplomasi <progress id="metric-diplomacy" max="100" value="0" aria-valuetext="Belum tersedia" aria-label="Diplomasi"></progress><output id="value-diplomacy">—</output></label>
+    </div>
+    <button id="end-turn" disabled title="Sepuluh fase kampanye belum terintegrasi" aria-describedby="turn-status">Akhiri Bulan</button>
+    <span id="turn-status">Belum tersedia: sepuluh fase kampanye belum terintegrasi.</span>
+  </div>
 </header>
 <main>
   <object id="scene" type="image/svg+xml" data="../assets/main game view/main-game-view-final-layout.svg" aria-label="Ruang kerja raja"></object>
@@ -26,7 +38,7 @@
   </div>
 </section>
 <template id="map-template">
-  <p>Identitas, kepemilikan dan jalur laut belum dipetakan. Pilih wilayah untuk melihat ID dan tetangga darat; belum dapat digunakan untuk operasi militer.</p>
+  <p>Sentuh peta untuk memilih wilayah, geser dengan satu jari atau gunakan dua jari untuk zoom. Identitas poligon dan jalur laut belum terverifikasi; operasi militer pada peta belum tersedia.</p>
   <div class="map-actions"><button id="zoom-in">Perbesar +</button><button id="zoom-out">Perkecil −</button><button id="zoom-reset">Atur ulang</button></div>
   <div class="map-window"><object id="map" type="image/svg+xml" data="../assets/map/peta_47_wilayah.svg" aria-label="Peta 47 wilayah"></object></div>
   <p id="region-info" aria-live="polite">Pilih salah satu wilayah pada peta.</p>

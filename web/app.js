@@ -2,7 +2,7 @@ import {CITIES} from '../src/cities.js';
 import {VILLAGES} from '../src/villages.js';
 import {validateMap} from '../src/map-system.js';
 import {equipmentSpec,produceEquipment} from '../src/industry-system.js';
-import {taxPolicyRule} from '../src/rules.js';
+import {taxPolicyRule,averageOpinion} from '../src/rules.js';
 import {estimateCityTax} from '../src/monthly-economy.js';
 import {formatMarketPrice} from '../src/economy-system.js';
 import {slotEquipmentDetails,slotStats} from '../src/military-system.js';
@@ -16,8 +16,17 @@ let lastFocused=null, campaign=null;
 const money=n=>`${Math.floor(n/1000)}.${String(n%1000).padStart(3,'0')}`;
 function refreshHud(){
  const hud=document.querySelector('.hud');
- if (!campaign) {hud.textContent='Kas —   Legitimasi —   Hukum —   Diplomasi —   Turn —';return;}
- const state=campaign.diplomacy;hud.textContent=`Kas ${money(state.kingdoms[PLAYER].coinsMilli)} · Legitimasi ${campaign.points.legitimacy} · Hukum ${campaign.points.law} · Diplomasi ${campaign.points.diplomacy} · Januari 1500 (parsial)`;
+ const displayMetric=(id,value)=>{const bar=document.querySelector(`#metric-${id}`),out=document.querySelector(`#value-${id}`);if(value===null){bar.value=0;bar.setAttribute('aria-valuetext','Belum tersedia');out.textContent='—';}else{bar.value=value;out.textContent=Number.isInteger(value)?String(value):value.toFixed(1);bar.setAttribute('aria-valuetext',out.textContent+' dari 100');}};
+ if (!campaign) {hud.textContent='Kas —   Legitimasi —   Hukum —   Diplomasi —   Turn —';for(const id of ['people','nobles','kingdoms','legitimacy','law','diplomacy'])displayMetric(id,null);return;}
+ const state=campaign.diplomacy,date=campaign.date,months=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+ hud.textContent=`Kas ${money(state.kingdoms[PLAYER].coinsMilli)} · Legitimasi ${campaign.points.legitimacy} · Hukum ${campaign.points.law} · Diplomasi ${campaign.points.diplomacy} · ${months[date.month-1]} ${date.year} (parsial)`;
+ // Draft Januari hanya mengenal kepemilikan skenario; belum ada okupasi.
+ displayMetric('people',averageOpinion(campaign.cities.filter(c=>c.kingdom===PLAYER).map(c=>c.opinion)));
+ // Asal kedua keluarga menurut tabel PDF h.114–115; kepemilikan dinamis belum aktif.
+ displayMetric('nobles',averageOpinion(campaign.families.filter(f=>['Rajasa','Brawijaya'].includes(f.name)).map(f=>f.opinion)));
+ // Hanya relasi asing → Singasari tersedia; bukan opini arah sebaliknya.
+ displayMetric('kingdoms',averageOpinion(FOREIGN_KINGDOMS.map(id=>state.relations[id]?.[PLAYER]).filter(value=>value!==undefined)));
+ for(const [id,value] of [['legitimacy',campaign.points.legitimacy],['law',campaign.points.law],['diplomacy',campaign.points.diplomacy]])displayMetric(id,value);
  const svg=scene.contentDocument?.documentElement;
  svg?.querySelector('#royal-treasury')?.setAttribute('data-state',state.kingdoms[PLAYER].coinsMilli>=25000?'full':'empty');
  // Belum ada sistem surat; jangan mengklaim ada surat menunggu.
@@ -201,8 +210,30 @@ function showRecruitment(){
  for(const [id,queue] of Object.entries(campaign.military.recruitment))for(const [index,batch] of queue.entries())rows.push([campaign.cities.find(c=>c.id===Number(id)).name,index+1,batch.startedTurn===null?'Menunggu':`Mulai turn ${batch.startedTurn} · selesai turn ${batch.dueTurn}`,money(batch.paidMilli)]);
  if(rows.length)content.append(table(['Kota','Antrean','Status','Dibayar'],rows));
 }
+// Daftar skenario memiliki identitas, tetapi belum ada bukti nama pada poligon.
+// Memilih daftar ini tidak mengubah atau mengklaim pemetaan wilayah SVG.
+function showScenarioDirectory(){
+ content.append(e('h2','Daftar kota dan desa skenario'));
+ content.append(e('p','Nama berikut berasal dari tabel skenario PDF. Pilihan ini belum mengidentifikasi poligon peta.'));
+ const label=e('label','Lihat informasi wilayah '),select=e('select');select.id='scenario-region-select';
+ const blank=e('option','Pilih kota atau desa');blank.value='';select.append(blank);
+ const cities=campaign?.cities??CITIES,villages=campaign?.villages??VILLAGES;
+ for(const [title,rows] of [['Kota',cities],['Desa',villages]]){
+  const group=document.createElement('optgroup');group.label=title;
+  for(const row of rows){const option=e('option',row.name);option.value=`${title.toLowerCase()}:${row.id}`;group.append(option);}select.append(group);
+ }
+ label.append(select);content.append(label);
+ const info=e('p','Pilih nama dari daftar untuk melihat data skenario.');info.id='scenario-region-info';info.setAttribute('aria-live','polite');content.append(info);
+ select.addEventListener('change',()=>{
+  const [type,id]=select.value.split(':'),record=(type==='kota'?cities:villages).find(r=>r.id===Number(id));
+  if(!record){info.textContent='Pilih nama dari daftar untuk melihat data skenario.';return;}
+  if(type==='kota')info.textContent=`Kota ${record.name} · Kerajaan/pemilik awal: ${record.kingdom} · Status ${record.status} · NPD ${record.npd} · Opinion ${record.opinion??'—'} · Poligon belum terverifikasi.`;
+  else {const parent=cities.find(c=>c.id===record.parentCityId);info.textContent=`Desa ${record.name} · Kota induk ${parent?.name??'—'} · Kerajaan/pemilik awal: ${parent?.kingdom??'—'} · Pajak dasar ${record.baseTax} · Poligon belum terverifikasi.`;}
+ });
+}
 async function showMap(){
  content.append(document.querySelector('#map-template').content.cloneNode(true));
+ showScenarioDirectory();
  showRecruitment();
  showEquipmentPreview();
  const mapObject=content.querySelector('#map'), info=content.querySelector('#region-info');
@@ -213,17 +244,59 @@ async function showMap(){
  const byId=new Map(map.regions.map(r=>[r.id,r]));
  function init(){
   const svg=mapObject.contentDocument?.documentElement;if(!svg){info.textContent='Gambar peta tidak dapat dibuka.';return;}
-  let box={x:0,y:0,w:1920,h:1080},drag=null,moved=false;
-  const apply=()=>svg.setAttribute('viewBox',`${box.x} ${box.y} ${box.w} ${box.h}`);
+  let box={x:0,y:0,w:1920,h:1080},gesture=null,moved=false,multi=false;
+  const pointers=new Map();
+  const apply=()=>{box.x=Math.max(0,Math.min(1920-box.w,box.x));box.y=Math.max(0,Math.min(1080-box.h,box.y));svg.setAttribute('viewBox',`${box.x} ${box.y} ${box.w} ${box.h}`);};
   const zoom=(factor)=>{const w=Math.max(240,Math.min(1920,box.w*factor)),h=w*1080/1920;box={x:box.x+(box.w-w)/2,y:box.y+(box.h-h)/2,w,h};apply();};
   content.querySelector('#zoom-in')?.addEventListener('click',()=>zoom(.75));
   content.querySelector('#zoom-out')?.addEventListener('click',()=>zoom(1/.75));
-  content.querySelector('#zoom-reset')?.addEventListener('click',()=>{box={x:0,y:0,w:1920,h:1080};apply();});
+  content.querySelector('#zoom-reset')?.addEventListener('click',()=>{pointers.clear();gesture=null;box={x:0,y:0,w:1920,h:1080};apply();});
+  // Simpan invers matriks pada awal gerakan: getScreenCTM menangani area
+  // letterbox SVG dan viewBox yang sudah di-zoom, tidak hanya rasio elemen.
+  const world=(inverse,p)=>new DOMPoint(p.x,p.y).matrixTransform(inverse);
+  const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  function resetGesture(){
+   const list=[...pointers.values()];if(!list.length){gesture=null;return;}
+   const matrix=svg.getScreenCTM();if(!matrix){gesture=null;return;}
+   const inverse=matrix.inverse(),base={...box};
+   if(list.length===1)gesture={kind:'pan',inverse,base,start:world(inverse,list[0])};
+   else {const center=midpoint(list[0],list[1]);gesture={kind:'pinch',inverse,base,anchor:world(inverse,center),distance:distance(list[0],list[1])};}
+  }
   svg.style.touchAction='none';
-  svg.addEventListener('pointerdown',ev=>{drag={x:ev.clientX,y:ev.clientY,box:{...box}};moved=false;svg.setPointerCapture?.(ev.pointerId);});
-  svg.addEventListener('pointermove',ev=>{if(!drag)return;const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;const rect=svg.getBoundingClientRect();if(rect.width&&rect.height){box.x=drag.box.x-dx*box.w/rect.width;box.y=drag.box.y-dy*box.h/rect.height;apply();}});
-  svg.addEventListener('pointerup',ev=>{if(!drag)return;drag=null;if(moved)return;const id=svg.ownerDocument.elementFromPoint(ev.clientX,ev.clientY)?.closest?.('.region')?.id;const r=byId.get(id);if(r)info.textContent=`${r.id} · ${r.type} · nama dan pemilik belum diverifikasi · tetangga darat: ${r.neighbors.join(', ')||'tidak ada'}`;});
-  svg.addEventListener('pointercancel',()=>{drag=null;});
+  svg.addEventListener('pointerdown',ev=>{
+   if(pointers.size===0){moved=false;multi=false;}
+   pointers.set(ev.pointerId,{x:ev.clientX,y:ev.clientY,startX:ev.clientX,startY:ev.clientY});
+   if(pointers.size>1){multi=true;moved=true;}
+   try{svg.setPointerCapture(ev.pointerId);}catch{/* synthetic pointer or unsupported capture */}
+   resetGesture();
+  });
+  svg.addEventListener('pointermove',ev=>{
+   const point=pointers.get(ev.pointerId);if(!point)return;
+   point.x=ev.clientX;point.y=ev.clientY;
+   if(Math.hypot(point.x-point.startX,point.y-point.startY)>4)moved=true;
+   if(!gesture)return;
+   const list=[...pointers.values()];
+   if(gesture.kind==='pan'&&list.length===1){const p=world(gesture.inverse,list[0]);box={...gesture.base,x:gesture.base.x-(p.x-gesture.start.x),y:gesture.base.y-(p.y-gesture.start.y)};apply();}
+   else if(gesture.kind==='pinch'&&list.length>=2&&gesture.distance>0){
+    const dist=distance(list[0],list[1]);if(dist<1)return;
+    const width=Math.max(240,Math.min(1920,gesture.base.w*gesture.distance/dist));
+    const factor=width/gesture.base.w,current=world(gesture.inverse,midpoint(list[0],list[1]));
+    box={x:gesture.anchor.x-(current.x-gesture.base.x)*factor,y:gesture.anchor.y-(current.y-gesture.base.y)*factor,w:width,h:width*1080/1920};apply();
+   }
+  });
+  function finishPointer(ev,cancelled){
+   if(!pointers.has(ev.pointerId))return;
+   pointers.delete(ev.pointerId);
+   if(!cancelled&&!pointers.size&&!moved&&!multi){
+    const hit=svg.ownerDocument.elementFromPoint(ev.clientX,ev.clientY),id=hit?.closest?.('.region')?.id??hit?.closest?.('[id^="settlement-"]')?.id?.replace('settlement-','region-');
+    const r=byId.get(id);if(r)info.textContent=`${r.id} · ${r.type} · nama dan pemilik belum diverifikasi · tetangga darat: ${r.neighbors.join(', ')||'tidak ada'}`;
+   }
+   if(cancelled){moved=true;multi=true;}resetGesture();
+  }
+  svg.addEventListener('pointerup',ev=>finishPointer(ev,false));
+  svg.addEventListener('pointercancel',ev=>finishPointer(ev,true));
+
  }
  if(mapObject.contentDocument?.documentElement?.localName==='svg')init();else mapObject.addEventListener('load',init,{once:true});
 }
