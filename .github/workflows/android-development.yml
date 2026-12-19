@@ -51,6 +51,18 @@ jobs:
           unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -F 'assets/assets/map/peta_47_wilayah.svg'
           unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -F 'assets/assets/karakter/karakter dewasa/wanita dewasa 1.png'
           unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -F 'assets/assets/karakter/karakter anak2/pria anak 1.png'
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          from zipfile import ZipFile
+          base = Path('assets/karakter')
+          with ZipFile('android/app/build/outputs/apk/debug/app-debug.apk') as apk:
+              names = set(apk.namelist())
+              paths = [p for folder in ('karakter anak2', 'karakter dewasa', 'karakter raja') for p in (base / folder).iterdir() if p.is_file()]
+              missing = [str(p) for p in paths if f'assets/{p}' not in names]
+              if missing:
+                  raise SystemExit(f'Potret tidak terkemas: {missing}')
+              print(f'{len(paths)} potret terkemas dalam APK')
+          PYCODE
           unzip -l android/app/build/outputs/apk/debug/app-debug.apk | grep -F 'assets/assets/main game view/main-game-view-final-layout.svg'
       - name: Verify APK signatures
         run: |
