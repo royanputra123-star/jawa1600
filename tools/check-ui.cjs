@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
    await page.goto('http://127.0.0.1:8765/web/',{waitUntil:'load'});
    await page.evaluate(()=>localStorage.clear());
    await page.waitForFunction(()=>document.querySelector('#scene').contentDocument?.documentElement?.dataset.appBound==='true');
-   if(viewport.width>viewport.height && viewport.height<=500){const nav=await page.locator('nav').boundingBox();assert.ok(nav.y+nav.height<=viewport.height+1,'navigasi terpotong pada landscape');}
+   if(viewport.width>viewport.height && viewport.height<=500){const nav=await page.locator('nav').boundingBox();assert.ok(nav.y+nav.height<=viewport.height+1,`navigasi terpotong pada landscape ${viewport.width}x${viewport.height}: bawah ${nav.y+nav.height}`);}
    for(const [panel,label] of [['governance','Buku'],['law','Palu'],['military','Peta'],['finance','Kantong emas'],['correspondence','Merpati']]){
     await page.locator(`nav [data-panel="${panel}"]`).click();
     assert.ok((await page.locator('#panel-title').textContent()).includes(label));
