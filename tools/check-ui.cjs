@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
    await page.goto('http://127.0.0.1:8765/web/',{waitUntil:'load'});
    await page.evaluate(()=>localStorage.clear());
    await page.waitForFunction(()=>document.querySelector('#scene').contentDocument?.documentElement?.dataset.appBound==='true');
-   if(viewport.width>viewport.height && viewport.height<=500){const nav=await page.locator('nav').boundingBox();assert.ok(nav.y+nav.height<=viewport.height+1,'navigasi terpotong pada landscape');}
+   if(viewport.width>viewport.height && viewport.height<=500){const nav=await page.locator('nav').boundingBox();assert.ok(nav.y+nav.height<=viewport.height+1,`navigasi terpotong pada landscape ${viewport.width}x${viewport.height}: bawah ${nav.y+nav.height}`);}
    for(const [panel,label] of [['governance','Buku'],['law','Palu'],['military','Peta'],['finance','Kantong emas'],['correspondence','Merpati']]){
     await page.locator(`nav [data-panel="${panel}"]`).click();
     assert.ok((await page.locator('#panel-title').textContent()).includes(label));
@@ -132,10 +132,25 @@ const assert = require('node:assert/strict');
    assert.equal(await page.locator('#family-portraits .family-card').count(),58);
    const sri=page.locator('.family-card').filter({hasText:'Sri'}).first();
    assert.match(await sri.textContent(),/Rajasa.*17 tahun.*perempuan/);
-   assert.match(await sri.locator('img').getAttribute('src'),/wanita anak 1\.png/);
+   assert.match(await sri.locator('img').getAttribute('src'),/wanita anak [123]\.png/);
+   assert.equal(await page.locator('#other-portraits .family-card').count(),70);
+   assert.match(await page.locator('#other-portraits [data-character-id="1058"] img').getAttribute('src'),/wanita dewasa/);
+   assert.match(await page.locator('#family-portraits [data-character-id="1094"] img').getAttribute('src'),/pria anak/);
+   assert.match(await page.locator('#family-portraits [data-character-id="1079"] img').getAttribute('src'),/pria dewasa|karakter raja/);
    await sri.scrollIntoViewIfNeeded();
    await sri.locator('img').evaluate(img=>img.decode());
    assert.ok(await sri.locator('img').evaluate(img=>img.naturalWidth>0));
+   const sriPortrait=await sri.locator('img').getAttribute('src');
+   await page.locator('#close').click();
+   await page.locator('nav [data-panel="governance"]').click();
+   assert.equal(await page.locator('#family-portraits [data-character-id="1075"] img').getAttribute('src'),sriPortrait);
+   await page.reload({waitUntil:'load'});
+   await page.locator('nav [data-panel="correspondence"]').click();
+   await page.getByRole('button',{name:'Muat catatan tersimpan'}).click();
+   await page.locator('#close').click();
+   await page.locator('nav [data-panel="governance"]').click();
+   assert.equal(await page.locator('#family-portraits [data-character-id="1075"] img').getAttribute('src'),sriPortrait);
+
    assert.match(await page.locator('#royal-conversion-form').textContent(),/Batu.*54.*24/);
    page.once('dialog',dialog=>dialog.accept());
    await page.getByRole('button',{name:'Ubah status kota'}).click();
