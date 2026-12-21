@@ -14,7 +14,16 @@ const assert = require('node:assert/strict');
     await page.locator(`nav [data-panel="${panel}"]`).click();
     assert.ok((await page.locator('#panel-title').textContent()).includes(label));
     assert.equal(await page.locator('#overlay').isVisible(),true);
-    if(panel==='governance') assert.equal(await page.locator('tbody tr').count(),47);
+    if(panel==='governance') {
+     assert.equal(await page.locator('tbody tr').count(),47);
+     await page.locator('#event-catalog summary').click();
+     assert.match(await page.locator('#event-count').textContent(),/155 dari 155/);
+     await page.locator('#event-category').selectOption('barat');assert.match(await page.locator('#event-count').textContent(),/35 dari 155/);
+     await page.locator('#event-search').fill('WB-35');assert.match(await page.locator('#event-count').textContent(),/1 dari 155/);
+     assert.match(await page.locator('#event-source').textContent(),/WB-35.*ultimatum/s);
+     await page.locator('#event-search').fill('tidak ada hasil unik');assert.match(await page.locator('#event-source').textContent(),/Tidak ada hasil/);
+     await page.locator('#event-catalog summary').click();
+    }
     if(panel==='military'){
      await page.waitForFunction(()=>document.querySelector('#map')?.contentDocument?.documentElement?.localName==='svg');
      await page.locator('#scenario-region-select').waitFor();

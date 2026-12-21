@@ -25,3 +25,8 @@
 #inventory-reserve-form{display:flex;flex-wrap:wrap;align-items:end;gap:.6rem;margin:1rem 0}#inventory-reserve-form label{display:flex;flex-direction:column;gap:.25rem}#inventory-reserve-form select,#inventory-reserve-form input,#administration-city-select{min-height:44px;padding:.5rem;color:#332014;background:#fff7e5;border:1px solid #71502a;border-radius:4px;font:1rem system-ui,sans-serif}#inventory-reserve-form input{width:8rem}#inventory-reserve-form [role=status]{flex-basis:100%}
 
 #city-purchase-form{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;margin:1rem 0}#city-purchase-form label{display:flex;flex-direction:column;gap:.25rem}#city-purchase-form select,#city-purchase-form input,#inventory-city-select{min-height:44px;padding:.5rem;color:#332014;background:#fff7e5;border:1px solid #71502a;border-radius:4px;font:1rem system-ui,sans-serif}#city-purchase-form input{width:8rem}#city-purchase-form [role=status]{flex-basis:100%}
+
+/* Teks tabel PDF ditampilkan apa adanya, tetapi tetap dapat dibaca pada layar kecil. */
+.event-source { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 22rem; overflow: auto; font: inherit; }
+#event-catalog label { display: block; margin-block: .4rem; }
+#event-catalog select, #event-catalog input { max-width: 100%; }

@@ -26,6 +26,7 @@ export function drawEvent({turn, rngState, candidates, alreadyDrawnTurn = null, 
     ids.add(event.id);
     if (turn < 781 && event.id.startsWith('WB-')) continue;
     if (turn === 781 && !['WB-01','WB-02','WB-03','WB-04'].includes(event.id)) continue;
+    if (turn > 781 && ['WB-01','WB-02','WB-03','WB-04'].includes(event.id)) continue;
     const targets=event.targets.filter(t=>t && typeof t.id==='string' && t.id && Array.isArray(t.options) && t.options.length > 0 && t.options.every(o=>typeof o==='string' && o));
     if (new Set(targets.map(t=>t.id)).size !== targets.length) throw new TypeError('target event duplikat');
     if (targets.length) pool.push({...event,targets,weight:event.chain?5:1});

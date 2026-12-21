@@ -1,3 +1,4 @@
+import {EVENT_CATALOG} from '../src/event-catalog.js';
 import {INVENTORY_ITEMS,OTHER_ITEM_IMAGES} from '../src/inventory-catalog.js';
 import {GENERAL_BUILDINGS,buildingImage} from '../src/building-catalog.js';
 import {CITY_PROFILES} from '../src/city-profiles.js';
@@ -294,8 +295,23 @@ function showCityAdministration(){
  const render=()=>{const city=campaign.cities.find(c=>c.id===Number(select.value));if(city)showCityBuildings(section,{type:'kota',canonicalId:city.id,name:city.name},render,true);};
  select.addEventListener('change',render);render();
 }
+// Daftar ini menampilkan sumber saja; tidak menyuntikkan kartu ke undian turn.
+function showEventCatalog(){
+ const details=e('details'),summary=e('summary','Katalog referensi event dari PDF');details.id='event-catalog';details.append(summary);
+ details.append(e('p','Referensi teks, bukan event yang dapat dimainkan: syarat dan dampak belum terhubung ke kampanye. Bagian ATURAN REVISI mengungguli kutipan naskah sumber lama. Nomor halaman adalah halaman fisik PDF.'));
+ const searchLabel=e('label','Cari ID, judul atau teks '),search=e('input');search.type='search';search.id='event-search';searchLabel.append(search);
+ const categoryLabel=e('label','Kategori '),category=e('select');category.id='event-category';
+ for(const [value,label] of [['all','Semua'],['domestik','Domestik'],['ekonomi','Ekonomi'],['aristokrat','Aristokrat'],['barat','Barat'],['harga','Harga']]){const option=e('option',label);option.value=value;category.append(option);}categoryLabel.append(category);
+ const count=e('p');count.id='event-count';count.setAttribute('role','status');
+ const choiceLabel=e('label','Event '),choice=e('select');choice.id='event-choice';choiceLabel.append(choice);
+ const excerpt=e('pre');excerpt.id='event-source';excerpt.className='event-source';
+ const draw=()=>{const event=EVENT_CATALOG.find(x=>x.id===choice.value);excerpt.textContent=event?`${event.id} — ${event.title} · PDF halaman ${event.pages.join(', ')}\n\n${event.sourceText}`:'Tidak ada hasil.';};
+ const filter=()=>{const q=search.value.trim().toLocaleLowerCase('id');const matches=EVENT_CATALOG.filter(x=>(category.value==='all'||x.category===category.value)&&(!q||`${x.id} ${x.title} ${x.sourceText}`.toLocaleLowerCase('id').includes(q)));choice.replaceChildren();for(const event of matches){const option=e('option',`${event.id} — ${event.title}`);option.value=event.id;choice.append(option);}count.textContent=`${matches.length} dari ${EVENT_CATALOG.length} entri`;draw();};
+ search.addEventListener('input',filter);category.addEventListener('change',filter);choice.addEventListener('change',draw);details.append(searchLabel,categoryLabel,count,choiceLabel,excerpt);filter();content.append(details);
+}
 function showBook(){
  addNotice('Data bersumber dari dokumen; draft parsial belum merupakan kampanye yang dapat dimainkan. Opinion kota dan keluarga ditampilkan setelah draft dimulai atau dimuat.');
+ showEventCatalog();
  if(campaign){showCityAdministration();showWorkshop();showRoyalConversion();}
  content.append(e('h2','25 kota kanonis'),table(['ID','Kota','Kerajaan','Status','NPD','Opinion','Profil pemimpin sumber','Bangunan umum','Produksi khusus','Industri'],(campaign?.cities??CITIES).map(c=>[c.id,c.name,c.kingdom,c.status,c.npd,c.opinion??'—',campaign?.characters.find(p=>p.sourceRole==='kota' && p.sourceLocationId===c.id && !p.retiredCity)?.name??'—',c.profile?.buildings.join(', ')??'—',c.profile?.production??'—',c.profile?.industry??'—'])));
  content.append(e('h2','22 desa kanonis'),table(['ID','Desa','Kota induk','Pajak dasar','Kepala menurut sumber'],(campaign?.villages??VILLAGES).map(v=>[v.id,v.name,(campaign?.cities??CITIES).find(c=>c.id===v.parentCityId)?.name??'—',v.baseTax,campaign?.characters.find(p=>p.id===v.headId)?.name??'—'])));
