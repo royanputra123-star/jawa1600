@@ -5,6 +5,7 @@
 import {taxOpinionModifier,taxPolicyRule} from './rules.js';
 import {settleBuildingUpkeep} from './economy-system.js';
 import {processWorkshopProduction} from './industry-system.js';
+import {processProductionMonth} from './production-system.js';
 const safe=(v,label)=>{if(!Number.isSafeInteger(v)||v<0)throw Error(`${label} tidak valid`);};
 function gcd(a,b){while(b){const r=a%b;a=b;b=r;}return a;}
 function frac(n,d){if(d<=0n||n<0n)throw Error('jumlah uang tidak valid');const g=gcd(n,d);return [n/g,d/g];}
@@ -47,10 +48,22 @@ export function calculateLimitedEconomyMonth(input){
  for(const c of input.cities){if(!c||cityIds.has(c.id))throw Error('kota duplikat');cityIds.add(c.id);}
  const workshopIds=new Set();
  for(const w of input.workshops){if(!w||typeof w.buildingId!=='string'||!ids.has(w.buildingId)||workshopIds.has(w.buildingId))throw Error('bengkel tidak valid');workshopIds.add(w.buildingId);}
+ // Reserve production operating costs against opening funds before tax, so
+ // a building cannot produce using revenue that does not exist yet. The
+ // reservation is settled exactly once in this calculation.
+ let cityProduction,cityProductionReport=[],cityProductionUpkeepMilli=0,netInitial=initial;
+ if(input.cityProduction!==undefined){
+  if(!input.cityProduction||input.cityProduction.lastProcessedTurn!==input.lastProcessedTurn||Object.hasOwn(input.cityProduction,'coinsMilli'))throw Error('state produksi kota tidak cocok');
+  if(!Array.isArray(input.cityProduction.buildings)||input.cityProduction.buildings.some(b=>ids.has(b?.id)))throw Error('bangunan terdaftar dua kali');
+  const funds=Number(initial[0]/initial[1]);if(!Number.isSafeInteger(funds))throw Error('kas terlalu besar');
+  const result=processProductionMonth({...structuredClone(input.cityProduction),coinsMilli:funds},input.turn);
+  cityProductionUpkeepMilli=funds-result.state.coinsMilli;netInitial=frac(initial[0]-BigInt(cityProductionUpkeepMilli)*initial[1],initial[1]);
+  delete result.state.coinsMilli;cityProduction=result.state;cityProductionReport=result.report;
+ }
  let active=new Set(input.buildings.filter(b=>b.enabled).map(b=>b.id)),tax,available,settlement;
  while(true){
   tax=[0n,1n];for(const c of input.cities)tax=add(tax,cityTaxExact(c,active,ids,policyBp));
-  available=add(initial,tax);const floor=available[0]/available[1];
+  available=add(netInitial,tax);const floor=available[0]/available[1];
   if(floor>BigInt(Number.MAX_SAFE_INTEGER))throw Error('kas terlalu besar');
   settlement=settleBuildingUpkeep({treasuryMilli:Number(floor),buildings:input.buildings.filter(b=>active.has(b.id)).map(({id,costMilli,priority})=>({id,costMilli,priority}))});
   const removed=settlement.buildings.filter(b=>!b.active);
@@ -67,6 +80,6 @@ export function calculateLimitedEconomyMonth(input){
   workshops.push({...structuredClone(w),workshop:result.workshop,stock:result.stock});
   production.push({buildingId:w.buildingId,amount:result.amount});
  }
- const paid=BigInt(settlement.paidMilli),remaining=frac(available[0]-paid*available[1],available[1]);
- return {state:{...structuredClone(input),lastProcessedTurn:input.turn,treasury:obj(remaining),buildings:input.buildings.map(b=>({...structuredClone(b),active:active.has(b.id)})),workshops},report:{turn:input.turn,cityTax:obj(tax),upkeepMilli:settlement.paidMilli,buildings:input.buildings.map(b=>({id:b.id,active:active.has(b.id)})),production}};
+ const paid=BigInt(settlement.paidMilli);let remaining=frac(available[0]-paid*available[1],available[1]);
+ return {state:{...structuredClone(input),lastProcessedTurn:input.turn,treasury:obj(remaining),buildings:input.buildings.map(b=>({...structuredClone(b),active:active.has(b.id)})),workshops,...(cityProduction?{cityProduction}:{})},report:{turn:input.turn,cityTax:obj(tax),upkeepMilli:settlement.paidMilli,buildings:input.buildings.map(b=>({id:b.id,active:active.has(b.id)})),production,...(cityProduction?{cityProduction:cityProductionReport,cityProductionUpkeepMilli}:{})}};
 }
