@@ -10,7 +10,7 @@ const fixture=readFileSync(new URL('./fixtures/draft-v9.json',import.meta.url),'
 
 test('migrasi dan pemulihan v9 mempertahankan pembelian, rekrutmen, diplomasi dan sumber asli',()=>{
  const old=JSON.parse(fixture),db=store();db.m.set(V9_DRAFT_KEY,fixture);const state=loadCampaignDraft(db);
- assert.deepEqual(state,{...old,version:10});assert.ok(state.decisions.some(d=>d.type==='workshop-purchase'));assert.ok(state.decisions.some(d=>d.type==='recruitment'));
+ assert.deepEqual(state,{...old,version:11});assert.ok(state.decisions.some(d=>d.type==='workshop-purchase'));assert.ok(state.decisions.some(d=>d.type==='recruitment'));
  assert.equal(db.m.get(V9_DRAFT_KEY),fixture);assert.equal(validateCampaignDraft(state),true);
  const backup=store();backup.m.set(V9_BACKUP_DRAFT_KEY,fixture);backup.m.set(DRAFT_KEY,'{');assert.deepEqual(restoreCampaignDraft(backup),state);assert.equal(backup.m.get(V9_BACKUP_DRAFT_KEY),fixture);
  const corrupt=store(),bad=structuredClone(old);bad.stock.workshops[5].iron++;corrupt.m.set(V9_DRAFT_KEY,JSON.stringify(bad));assert.throws(()=>loadCampaignDraft(corrupt));assert.equal(corrupt.m.has(DRAFT_KEY),false);

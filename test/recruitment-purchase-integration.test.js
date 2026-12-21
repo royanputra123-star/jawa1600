@@ -31,7 +31,7 @@ test('pengeluaran diskresioner tidak membuat kas negatif; batch tetap menunggu d
 
 test('v8 dan cadangannya dimigrasi utuh tanpa menghapus sumber',()=>{
  const raw=readFileSync(new URL('./fixtures/draft-v8.json',import.meta.url),'utf8'),old=JSON.parse(raw),db=storage();db.m.set(V8_DRAFT_KEY,raw);
- const migrated=loadCampaignDraft(db);assert.equal(migrated.version,10);assert.deepEqual(migrated.decisions,old.decisions);assert.deepEqual(migrated.stock,old.stock);assert.deepEqual(migrated.diplomacy,old.diplomacy);
+ const migrated=loadCampaignDraft(db);assert.equal(migrated.version,11);assert.deepEqual(migrated.decisions,old.decisions);assert.deepEqual(migrated.stock,old.stock);assert.deepEqual(migrated.diplomacy,old.diplomacy);
  assert.equal(migrated.points.legitimacy,13);assert.equal(migrated.cities.find(c=>c.id===6).opinion,24);assert.equal(db.m.get(V8_DRAFT_KEY),raw);
  const b=storage();b.m.set(V8_BACKUP_DRAFT_KEY,raw);b.m.set(DRAFT_KEY,'{');assert.deepEqual(restoreCampaignDraft(b),migrated);assert.equal(b.m.get(V8_BACKUP_DRAFT_KEY),raw);
  const invalid=storage(),bad=JSON.parse(raw);bad.stock.workshops[5].iron++;invalid.m.set(V8_DRAFT_KEY,JSON.stringify(bad));assert.throws(()=>loadCampaignDraft(invalid));assert.equal(invalid.m.has(DRAFT_KEY),false);
