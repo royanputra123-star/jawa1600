@@ -20,7 +20,7 @@ test('kebijakan dipilih sekali dalam draft yang sama, membayar legitimasi dan be
 });
 test('v6 dan cadangannya dimigrasikan tanpa kehilangan keputusan atau menghapus sumber',()=>{
  const raw=readFileSync(new URL('./fixtures/draft-v6.json',import.meta.url),'utf8'),db=store();db.m.set(V6_DRAFT_KEY,raw);
- const migrated=loadCampaignDraft(db);assert.equal(migrated.version,11);assert.equal(migrated.taxPolicy,null);assert.equal(migrated.taxPolicySetTurn,null);
+ const migrated=loadCampaignDraft(db);assert.equal(migrated.version,12);assert.equal(migrated.taxPolicy,null);assert.equal(migrated.taxPolicySetTurn,null);
  assert.deepEqual(migrated.decisions,JSON.parse(raw).decisions);assert.equal(migrated.diplomacy.mission.target,'Mataram');assert.deepEqual(migrated.workshopPlans[5],{category:'zirah',itemTier:2});assert.equal(db.m.get(V6_DRAFT_KEY),raw);
  const b=store();b.m.set(V6_BACKUP_DRAFT_KEY,raw);b.m.set(DRAFT_KEY,'{');const recovered=restoreCampaignDraft(b);
  assert.deepEqual(recovered,migrated);assert.equal(b.m.get(V6_BACKUP_DRAFT_KEY),raw);assert.deepEqual(loadCampaignDraft(b),migrated);
@@ -56,7 +56,7 @@ test('v7 dengan semua keputusan dimigrasi ke v8 dan cadangan sumber tidak dihapu
  const raw=readFileSync(new URL('./fixtures/draft-v7.json',import.meta.url),'utf8');
  const source=JSON.parse(raw),db=store();db.m.set(V7_DRAFT_KEY,raw);
  const next=loadCampaignDraft(db);
- assert.equal(next.version,11);assert.deepEqual(next.decisions,source.decisions);
+ assert.equal(next.version,12);assert.deepEqual(next.decisions,source.decisions);
  assert.equal(next.taxPolicy,'tinggi');assert.equal(next.points.legitimacy,13);
  assert.equal(next.cities.find(c=>c.id===6).opinion,24);
  assert.equal(next.cities.find(c=>c.id===6).status,'kerajaan');
