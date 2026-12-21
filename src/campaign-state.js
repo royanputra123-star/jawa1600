@@ -12,13 +12,16 @@ import {assignMission,recallMission} from './diplomatic-mission.js';
 import {equipmentSpec} from './industry-system.js';
 import {taxPolicyRule,clampOpinion} from './rules.js';
 import {INVENTORY_ITEMS,inventoryQuantity} from './inventory-catalog.js';
+import {GENERAL_BUILDINGS} from './building-catalog.js';
 
 const opinionByCity={1:60,2:52,3:56,5:62,6:54,7:58,9:57,10:61,11:50,12:55,14:48,15:60,16:58,17:53,19:59,20:51,21:57,23:50,24:62,25:53,26:55,28:51,29:61,30:57,31:52};
 const families=[['Rajasa',68],['Panjalu',66],['Kalingga',64],['Isyana',70],['Syailendra',62],['Sanjaya',63],['Medang',61],['Brawijaya',39],['Amoghapasa',46],['Janggala',34],['Galuh',52],['Tarumanagara',57],['Mangkunegaran',31]];
 const officials=[{id:1055,name:'Mpu Naradipa',role:'Penasihat Utama',age:50,intelligence:67},{id:1056,name:'Rakryan Dharmakara',role:'Hakim Agung',age:48,intelligence:67},{id:1057,name:'Ki Wira Candra',role:'Diplomat',age:43,intelligence:45},{id:1058,name:'Dyah Ganggawati',role:'Bendahara',age:39,intelligence:56}];
 const MAX_DECISIONS=10000;
-export const DRAFT_KEY='jawa1600.campaign-draft.v10';
-export const BACKUP_DRAFT_KEY='jawa1600.campaign-draft.v10.backup';
+export const DRAFT_KEY='jawa1600.campaign-draft.v11';
+export const BACKUP_DRAFT_KEY='jawa1600.campaign-draft.v11.backup';
+export const V10_DRAFT_KEY='jawa1600.campaign-draft.v10';
+export const V10_BACKUP_DRAFT_KEY='jawa1600.campaign-draft.v10.backup';
 export const V9_DRAFT_KEY='jawa1600.campaign-draft.v9';
 export const V9_BACKUP_DRAFT_KEY='jawa1600.campaign-draft.v9.backup';
 export const V8_DRAFT_KEY='jawa1600.campaign-draft.v8';
@@ -34,7 +37,7 @@ export const V3_DRAFT_KEY='jawa1600.campaign-draft.v3';
 export const PREVIOUS_DRAFT_KEY='jawa1600.campaign-draft.v2';
 export const LEGACY_DRAFT_KEY='jawa1600.campaign-draft.v1';
 
-function base(version=10) {
+function base(version=11) {
  return {
   version,kind:'incomplete-campaign-draft',turn:1,date:{year:1500,month:1},status:'incomplete',
   points:version>=6?{legitimacy:25,law:25,diplomacy:25}:{legitimacy:null,law:null,diplomacy:null},
@@ -127,6 +130,40 @@ function applyInventoryDiscard(draft,itemId,quantity){
  else {const match=/^(senjata|zirah)([1-3])$/.exec(itemId);stock[match[1]][Number(match[2])-1]-=quantity;}
  draft.decisions.push({type:'inventory-discard',itemId,quantity});
 }
+// Selesai seketika sebagai keputusan playtest: PDF tidak menetapkan durasi
+// pembangunan umum. Akademia dan Kastil belum dibuka karena pemilik dan
+// sasaran Opinion aristokrat belum terhubung; jangan mengarang sasarannya.
+const PUBLIC_BUILDING_BONUS=Object.freeze({Pasar:5,Benteng:2,Arena:5});
+function applyBuildingConstruction(draft,cityId,name){
+ if(draft.decisions.length>=MAX_DECISIONS||!Number.isSafeInteger(cityId)||!Object.hasOwn(PUBLIC_BUILDING_BONUS,name))throw Error('bangunan tidak tersedia');
+ const city=draft.cities.find(c=>c.id===cityId),building=GENERAL_BUILDINGS.find(b=>b.name===name);
+ if(!city||city.kingdom!=='Singasari')throw Error('kota bukan milik pemain');
+ if(city.profile.buildings.length>=3)throw Error('slot bangunan umum penuh');
+ if(city.profile.buildings.includes(name))throw Error('bangunan tersebut sudah ada');
+ const cash=draft.diplomacy.kingdoms.Singasari;
+ if(cash.coinsMilli<building.costMilli)throw Error('kas tidak cukup');
+ if(draft.points.legitimacy<1)throw Error('Legitimasi tidak cukup');
+ cash.coinsMilli-=building.costMilli;draft.points.legitimacy--;
+ city.profile.buildings.push(name);city.opinion=clampOpinion(city.opinion+PUBLIC_BUILDING_BONUS[name]);
+ draft.decisions.push({type:'building-construction',cityId,name});
+}
+// Penjualan stok bebas (§9.10): 90% harga dasar per unit, tanpa biaya
+// 10% kedua. Harga tetap sampai mesin harga dan turn tersambung.
+const FREE_MARKET_PRICES=Object.freeze({iron:20,coal:12}); // milli-koin/unit
+export function workshopFreeSaleQuote(material,quantity){
+ if(!Object.hasOwn(FREE_MARKET_PRICES,material)||!Number.isSafeInteger(quantity)||quantity<1)throw Error('barang atau jumlah tidak valid');
+ const total=BigInt(FREE_MARKET_PRICES[material])*BigInt(quantity)*9n/10n;
+ if(total<1n||total>BigInt(Number.MAX_SAFE_INTEGER))throw Error('nilai transaksi di luar batas');
+ return {material,quantity,proceedsMilli:Number(total)};
+}
+function applyWorkshopFreeSale(draft,material,quantity){
+ if(draft.decisions.length>=MAX_DECISIONS)throw Error('batas catatan keputusan tercapai');
+ const quote=workshopFreeSaleQuote(material,quantity),stock=draft.stock.workshops[5],cash=draft.diplomacy.kingdoms.Singasari;
+ if(stock[material]<quantity)throw Error('stok tidak cukup');
+ if(!Number.isSafeInteger(cash.coinsMilli+quote.proceedsMilli))throw Error('kas terlalu besar');
+ stock[material]-=quantity;cash.coinsMilli+=quote.proceedsMilli;
+ draft.decisions.push({type:'workshop-free-sale',material,quantity});
+}
 // h.130 §5.2, 1.000 orang/batch dan empat turn. Lokasi ibu kota
 // terpisah dari lokasi 8.000 pasukan awal yang belum diketahui.
 export function recruitmentCostMilli(city){
@@ -155,26 +192,52 @@ function equal(a,b){
  const ak=Object.keys(a),bk=Object.keys(b);
  return ak.length===bk.length && ak.every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]));
 }
+// Satu dispatcher untuk validasi dan laporan: tidak ada rumus kas kedua.
+function replayDecision(expected,d,version){
+ if(!d || typeof d!=='object' || Array.isArray(d))throw Error('keputusan tidak valid');
+ if(d.type==='gift' && Object.keys(d).length===3 && typeof d.target==='string' && Number.isSafeInteger(d.amountMilli) && d.amountMilli>0)applyGift(expected,d.target,d.amountMilli);
+ else if(version>=5 && d.type==='workshop' && Object.keys(d).length===4 && Number.isInteger(d.cityId) && typeof d.category==='string' && Number.isInteger(d.itemTier))applyWorkshopPlan(expected,d.cityId,d.category,d.itemTier);
+ else if(version>=7 && d.type==='royal-conversion' && Object.keys(d).length===2 && Number.isSafeInteger(d.cityId))applyRoyalConversion(expected,d.cityId);
+ else if(version>=7 && d.type==='tax-policy' && Object.keys(d).length===2 && typeof d.policy==='string')applyTaxPolicy(expected,d.policy);
+ else if(version>=11 && d.type==='building-construction' && Object.keys(d).length===3 && Number.isSafeInteger(d.cityId) && typeof d.name==='string')applyBuildingConstruction(expected,d.cityId,d.name);
+ else if(version>=11 && d.type==='workshop-free-sale' && Object.keys(d).length===3 && typeof d.material==='string' && Number.isSafeInteger(d.quantity))applyWorkshopFreeSale(expected,d.material,d.quantity);
+ else if(version>=10 && d.type==='inventory-discard' && Object.keys(d).length===3 && typeof d.itemId==='string' && Number.isSafeInteger(d.quantity))applyInventoryDiscard(expected,d.itemId,d.quantity);
+ else if(version>=9 && d.type==='workshop-purchase' && Object.keys(d).length===3 && typeof d.material==='string' && Number.isSafeInteger(d.quantity))applyWorkshopPurchase(expected,d.material,d.quantity);
+ else if(version>=9 && d.type==='recruitment' && Object.keys(d).length===2 && Number.isSafeInteger(d.cityId))applyRecruitment(expected,d.cityId);
+ else if(version>=3 && d.type==='mission' && Object.keys(d).length===2 && (typeof d.target==='string'||d.target===null))applyMission(expected,d.target);
+ else throw Error('jenis keputusan tidak dikenal');
+}
 function validateVersion(state,version) {
  try{
   if(!state || !Array.isArray(state.decisions) || state.decisions.length>MAX_DECISIONS)return false;
   const expected=base(version);
-  for(const d of state.decisions){
-   if(!d || typeof d!=='object' || Array.isArray(d))return false;
-   if(d.type==='gift' && Object.keys(d).length===3 && typeof d.target==='string' && Number.isSafeInteger(d.amountMilli) && d.amountMilli>0)applyGift(expected,d.target,d.amountMilli);
-   else if(version>=5 && d.type==='workshop' && Object.keys(d).length===4 && Number.isInteger(d.cityId) && typeof d.category==='string' && Number.isInteger(d.itemTier))applyWorkshopPlan(expected,d.cityId,d.category,d.itemTier);
-   else if(version>=7 && d.type==='royal-conversion' && Object.keys(d).length===2 && Number.isSafeInteger(d.cityId))applyRoyalConversion(expected,d.cityId);
-   else if(version>=7 && d.type==='tax-policy' && Object.keys(d).length===2 && typeof d.policy==='string')applyTaxPolicy(expected,d.policy);
-   else if(version>=10 && d.type==='inventory-discard' && Object.keys(d).length===3 && typeof d.itemId==='string' && Number.isSafeInteger(d.quantity))applyInventoryDiscard(expected,d.itemId,d.quantity);
-   else if(version>=9 && d.type==='workshop-purchase' && Object.keys(d).length===3 && typeof d.material==='string' && Number.isSafeInteger(d.quantity))applyWorkshopPurchase(expected,d.material,d.quantity);
-   else if(version>=9 && d.type==='recruitment' && Object.keys(d).length===2 && Number.isSafeInteger(d.cityId))applyRecruitment(expected,d.cityId);
-   else if(version>=3 && d.type==='mission' && Object.keys(d).length===2 && (typeof d.target==='string'||d.target===null))applyMission(expected,d.target);
-   else return false;
-  }
+  for(const d of state.decisions)replayDecision(expected,d,version);
   return equal(state,expected);
  }catch{return false;}
 }
-export function validateCampaignDraft(state){return validateVersion(state,10);}
+export function validateCampaignDraft(state){return validateVersion(state,11);}
+// Laporan kas nyata pada draft Januari; ini bukan laporan bulanan/pajak.
+// Nominal diambil dari replay transaksi itu sendiri, termasuk biaya rekrutmen
+// yang hanya dibayar saat batch mulai, bukan dari prakiraan UI.
+export function campaignCashHistory(state){
+ if(!validateCampaignDraft(state))throw Error('state kampanye parsial tidak valid');
+ const running=base(),openingMilli=running.diplomacy.kingdoms.Singasari.coinsMilli,entries=[];
+ for(const decision of state.decisions){
+  const before=running.diplomacy.kingdoms.Singasari.coinsMilli;
+  replayDecision(running,decision,11);
+  const after=running.diplomacy.kingdoms.Singasari.coinsMilli;
+  if(before!==after)entries.push({decision:structuredClone(decision),incomeMilli:Math.max(0,after-before),expenseMilli:Math.max(0,before-after),balanceMilli:after});
+ }
+ return {openingMilli,closingMilli:running.diplomacy.kingdoms.Singasari.coinsMilli,entries};
+}
+export function campaignBuildPublic(state,cityId,name){
+ if(!validateCampaignDraft(state))throw Error('state kampanye parsial tidak valid');
+ const next=structuredClone(state);applyBuildingConstruction(next,cityId,name);return next;
+}
+export function campaignSellWorkshopStock(state,material,quantity){
+ if(!validateCampaignDraft(state))throw Error('state kampanye parsial tidak valid');
+ const next=structuredClone(state);applyWorkshopFreeSale(next,material,quantity);return next;
+}
 export function campaignDiscardInventory(state,itemId,quantity){
  if(!validateCampaignDraft(state))throw Error('state kampanye parsial tidak valid');
  const next=structuredClone(state);applyInventoryDiscard(next,itemId,quantity);return next;
@@ -237,11 +300,13 @@ function migrateDraft(state, version){
   else if(d.type==='royal-conversion')applyRoyalConversion(migrated,d.cityId);
   else if(d.type==='workshop-purchase')applyWorkshopPurchase(migrated,d.material,d.quantity);
   else if(d.type==='recruitment')applyRecruitment(migrated,d.cityId);
+  else if(d.type==='inventory-discard')applyInventoryDiscard(migrated,d.itemId,d.quantity);
  }
  return migrated;
 }
 export function restoreCampaignDraft(storage){
  let raw=storage.getItem(BACKUP_DRAFT_KEY),legacy=0;
+ if(raw===null){raw=storage.getItem(V10_BACKUP_DRAFT_KEY);if(raw!==null)legacy=10;}
  if(raw===null){raw=storage.getItem(V9_BACKUP_DRAFT_KEY);if(raw!==null)legacy=9;}
  if(raw===null){raw=storage.getItem(V8_BACKUP_DRAFT_KEY);if(raw!==null)legacy=8;}
  if(raw===null){raw=storage.getItem(V7_BACKUP_DRAFT_KEY);if(raw!==null)legacy=7;}
@@ -256,6 +321,7 @@ export function restoreCampaignDraft(storage){
 }
 export function loadCampaignDraft(storage){
  let raw=storage.getItem(DRAFT_KEY),legacy=0;
+ if(raw===null){raw=storage.getItem(V10_DRAFT_KEY);if(raw!==null)legacy=10;}
  if(raw===null){raw=storage.getItem(V9_DRAFT_KEY);if(raw!==null)legacy=9;}
  if(raw===null){raw=storage.getItem(V8_DRAFT_KEY);if(raw!==null)legacy=8;}
  if(raw===null){raw=storage.getItem(V7_DRAFT_KEY);if(raw!==null)legacy=7;}
