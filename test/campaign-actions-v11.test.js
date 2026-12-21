@@ -23,7 +23,7 @@ test('jual stok bebas memakai stok yang sama dan 90% harga tanpa biaya kedua',()
 });
 test('v10 migrasi replay lengkap dan cadangan tetap tidak berubah',()=>{
  const old=readFileSync(new URL('./fixtures/draft-v10.json',import.meta.url),'utf8'),source=JSON.parse(old),db=store();db.m.set(V10_DRAFT_KEY,old);
- const migrated=loadCampaignDraft(db);assert.deepEqual(migrated,{...source,version:11});assert.equal(db.m.get(V10_DRAFT_KEY),old);
+ const migrated=loadCampaignDraft(db);assert.deepEqual(migrated,{...source,version:12,stock:{...source.stock,reservations:[],cityWarehouses:{}}});assert.equal(db.m.get(V10_DRAFT_KEY),old);
  const stored=campaignSellWorkshopStock(migrated,'iron',20);saveCampaignDraft(db,stored);assert.deepEqual(loadCampaignDraft(db),stored);
  const backup=store();backup.m.set(V10_BACKUP_DRAFT_KEY,old);assert.deepEqual(restoreCampaignDraft(backup),migrated);assert.equal(backup.m.get(V10_BACKUP_DRAFT_KEY),old);
  source.stock.workshops[5].iron++;const corrupt=store();corrupt.m.set(V10_DRAFT_KEY,JSON.stringify(source));assert.throws(()=>loadCampaignDraft(corrupt));assert.equal(corrupt.m.has(DRAFT_KEY),false);

@@ -39,7 +39,7 @@ test('handler fase 8 terisolasi menggunakan kerangka turn; fase lain memakai stu
 test('draft v2 diverifikasi dan dimigrasi tanpa menghapus sumber',()=>{
  const db=storage(),old=campaignGift(newCampaignDraft(),'Kadiri',20000);toPreV6(old);old.version=2;delete old.workshopPlans;old.characters=old.characters.filter(c=>c.id>=1055 && c.id<=1058 || c.id>=1071);delete old.diplomacy.mission;delete old.diplomacy.lastMissionTurn;
  const raw=JSON.stringify(old);db.m.set(PREVIOUS_DRAFT_KEY,raw);const next=loadCampaignDraft(db);
- assert.equal(next.version,11);assert.equal(next.diplomacy.relations.Kadiri.Singasari,59);assert.equal(next.diplomacy.mission,null);
+ assert.equal(next.version,12);assert.equal(next.diplomacy.relations.Kadiri.Singasari,59);assert.equal(next.diplomacy.mission,null);
  assert.equal(db.m.get(PREVIOUS_DRAFT_KEY),raw);assert.ok(db.m.has(DRAFT_KEY));
 });
 
@@ -47,6 +47,6 @@ test('draft v3 membawa keputusan misi dan hadiah ke v4 tanpa menghapus data lama
  const db=storage();let old=campaignGift(newCampaignDraft(),'Kadiri',40000);old=campaignMission(old,'Mataram');
  toPreV6(old);old.version=3;delete old.workshopPlans;old.characters=old.characters.filter(c=>c.id>=1055&&c.id<=1058 || c.id>=1071);
  const raw=JSON.stringify(old);db.m.set(V3_DRAFT_KEY,raw);const next=loadCampaignDraft(db);
- assert.equal(next.version,11);assert.equal(next.characters.length,128);assert.equal(next.diplomacy.mission.target,'Mataram');
+ assert.equal(next.version,12);assert.equal(next.characters.length,128);assert.equal(next.diplomacy.mission.target,'Mataram');
  assert.equal(next.diplomacy.kingdoms.Singasari.coinsMilli,380000);assert.equal(db.m.get(V3_DRAFT_KEY),raw);
 });

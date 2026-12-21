@@ -48,6 +48,7 @@ export function processProductionMonth(state,turn,types=PRODUCTION_TYPES){
  const cities=new Map(),seenBuildings=new Set();
  for(const c of state.cities){
   if(!c||!Number.isSafeInteger(c.id)||c.id<1||cities.has(c.id)||!natural(c.availableWorkers)||!c.stock||typeof c.stock!=='object'||Array.isArray(c.stock)||Object.entries(c.stock).some(([id,n])=>!validId(id)||!natural(n)))throw Error('stok kota tidak valid');
+  if(c.reserved!==undefined&&(!c.reserved||typeof c.reserved!=='object'||Array.isArray(c.reserved)||Object.entries(c.reserved).some(([id,n])=>!validId(id)||!natural(n)||n>(c.stock[id]??0))))throw Error('reservasi kota tidak valid');
   cities.set(c.id,c);
  }
  for(const b of state.buildings){
@@ -60,7 +61,7 @@ export function processProductionMonth(state,turn,types=PRODUCTION_TYPES){
  // Bahan dasar sebelum pengolahan; prioritas tinggi dulu, seri menurut ID.
  const ordered=[...next.buildings].sort((a,b)=>types[a.type].stage-types[b.type].stage||b.priority-a.priority||(a.id<b.id?-1:a.id>b.id?1:0));
  for(const b of ordered){
-  const spec=types[b.type],i=b.tier-1,stock=nextCities.get(b.cityId).stock,capacity=spec.capacities[i],required=spec.workers[i],cost=spec.upkeepMilli[i];
+  const spec=types[b.type],i=b.tier-1,city=nextCities.get(b.cityId),stock=city.stock,reserved=city.reserved??{},capacity=spec.capacities[i],required=spec.workers[i],cost=spec.upkeepMilli[i];
   let reason=null,amount=0;
   if(!b.enabled)reason='dinonaktifkan';
   else if(b.damaged)reason='rusak';
@@ -69,7 +70,7 @@ export function processProductionMonth(state,turn,types=PRODUCTION_TYPES){
   else {
    // BigInt avoids overflow when workers is a safe but very large integer.
    amount=Number(BigInt(capacity)*BigInt(Math.min(b.workers,required))/BigInt(required));
-   for(const [id,n] of Object.entries(spec.inputs))amount=Math.min(amount,Math.floor((stock[id]??0)/n));
+   for(const [id,n] of Object.entries(spec.inputs))amount=Math.min(amount,Math.floor(((stock[id]??0)-(reserved[id]??0))/n));
    if(!amount)reason='bahan atau pekerja tidak cukup';
   }
   const consumed={};

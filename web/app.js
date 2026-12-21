@@ -1,21 +1,21 @@
-import {INVENTORY_ITEMS,OTHER_ITEM_IMAGES,inventoryQuantity} from '../src/inventory-catalog.js';
+import {INVENTORY_ITEMS,OTHER_ITEM_IMAGES} from '../src/inventory-catalog.js';
 import {GENERAL_BUILDINGS,buildingImage} from '../src/building-catalog.js';
 import {CITY_PROFILES} from '../src/city-profiles.js';
 import {buildPlaytestMap} from '../src/playtest-map.js';
 import {characterPortrait} from '../src/family-portraits.js';
 import {CITIES} from '../src/cities.js';
 import {VILLAGES} from '../src/villages.js';
-import {equipmentSpec,produceEquipment} from '../src/industry-system.js';
+import {equipmentSpec} from '../src/industry-system.js';
 import {taxPolicyRule,averageOpinion} from '../src/rules.js';
 import {estimateCityTax} from '../src/monthly-economy.js';
 import {formatMarketPrice} from '../src/economy-system.js';
 import {slotEquipmentDetails,slotStats} from '../src/military-system.js';
 import {PLAYER, FOREIGN_KINGDOMS, loadLedger} from '../src/diplomatic-ledger.js';
-import {DRAFT_KEY, V10_DRAFT_KEY, V9_DRAFT_KEY, V8_DRAFT_KEY, V7_DRAFT_KEY, V6_DRAFT_KEY, V5_DRAFT_KEY, V4_DRAFT_KEY, V3_DRAFT_KEY, PREVIOUS_DRAFT_KEY, LEGACY_DRAFT_KEY, newCampaignDraft, campaignCashHistory, campaignBuildPublic, campaignSellWorkshopStock, workshopFreeSaleQuote, campaignDiscardInventory, campaignGift, campaignMission, campaignWorkshopPlan, campaignTaxPolicy, campaignRoyalConversion, campaignWorkshopPurchase, workshopInputQuote, campaignRecruitment, recruitmentCostMilli, previewCampaignGift, campaignDraftFromLedger, saveCampaignDraft, loadCampaignDraft, restoreCampaignDraft} from '../src/campaign-state.js';
+import {DRAFT_KEY, V11_DRAFT_KEY, V10_DRAFT_KEY, V9_DRAFT_KEY, V8_DRAFT_KEY, V7_DRAFT_KEY, V6_DRAFT_KEY, V5_DRAFT_KEY, V4_DRAFT_KEY, V3_DRAFT_KEY, PREVIOUS_DRAFT_KEY, LEGACY_DRAFT_KEY, newCampaignDraft, campaignOpenCityWarehouse, campaignBuyCityMaterial, campaignSellCityStock, campaignDiscardCityInventory, campaignInventoryAvailable, campaignReserveStock, campaignReleaseStock, previewCampaignWorkshopProduction, campaignCashHistory, campaignBuildPublic, campaignSellWorkshopStock, workshopFreeSaleQuote, campaignDiscardInventory, campaignGift, campaignMission, campaignWorkshopPlan, campaignTaxPolicy, campaignRoyalConversion, campaignWorkshopPurchase, workshopInputQuote, campaignRecruitment, recruitmentCostMilli, previewCampaignGift, campaignDraftFromLedger, saveCampaignDraft, loadCampaignDraft, restoreCampaignDraft} from '../src/campaign-state.js';
 
 const overlay=document.querySelector('#overlay'), title=document.querySelector('#panel-title'), content=document.querySelector('#panel-content');
 const scene=document.querySelector('#scene'), close=document.querySelector('#close');
-let lastFocused=null, campaign=null;
+let lastFocused=null, campaign=null,inventoryCityId=5;
 // Saldo adalah integer dalam satuan 0,001 koin: hindari pembulatan float.
 const money=n=>`${Math.floor(n/1000)}.${String(n%1000).padStart(3,'0')}`;
 function refreshHud(){
@@ -40,7 +40,7 @@ function button(label,fn){const b=e('button',label);b.type='button';b.addEventLi
 function ledgerControls(){
  addNotice('Draft state parsial Januari 1500, bukan kampanye atau save game lengkap. Turn, ekonomi bulanan, surat, perang dan kondisi menang/kalah belum aktif. Catatan lama dapat dimuat tanpa dihapus.');
  const actions=e('div',undefined,'map-actions');
- actions.append(button('Mulai catatan baru',()=>{try{if((campaign || localStorage.getItem(DRAFT_KEY)!==null || localStorage.getItem(V10_DRAFT_KEY)!==null || localStorage.getItem(V9_DRAFT_KEY)!==null || localStorage.getItem(V8_DRAFT_KEY)!==null || localStorage.getItem(V7_DRAFT_KEY)!==null || localStorage.getItem(V6_DRAFT_KEY)!==null || localStorage.getItem(V5_DRAFT_KEY)!==null || localStorage.getItem(V4_DRAFT_KEY)!==null || localStorage.getItem(V3_DRAFT_KEY)!==null || localStorage.getItem(PREVIOUS_DRAFT_KEY)!==null || localStorage.getItem(LEGACY_DRAFT_KEY)!==null) && !confirm('Mulai ulang draft tersimpan? Catatan lama tidak dihapus.'))return;const next=newCampaignDraft();saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal menyimpan: '+err.message;}}));
+ actions.append(button('Mulai catatan baru',()=>{try{if((campaign || localStorage.getItem(DRAFT_KEY)!==null || localStorage.getItem(V11_DRAFT_KEY)!==null || localStorage.getItem(V10_DRAFT_KEY)!==null || localStorage.getItem(V9_DRAFT_KEY)!==null || localStorage.getItem(V8_DRAFT_KEY)!==null || localStorage.getItem(V7_DRAFT_KEY)!==null || localStorage.getItem(V6_DRAFT_KEY)!==null || localStorage.getItem(V5_DRAFT_KEY)!==null || localStorage.getItem(V4_DRAFT_KEY)!==null || localStorage.getItem(V3_DRAFT_KEY)!==null || localStorage.getItem(PREVIOUS_DRAFT_KEY)!==null || localStorage.getItem(LEGACY_DRAFT_KEY)!==null) && !confirm('Mulai ulang draft tersimpan? Catatan lama tidak dihapus.'))return;const next=newCampaignDraft();saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal menyimpan: '+err.message;}}));
  actions.append(button('Muat catatan tersimpan',()=>{try{let next=loadCampaignDraft(localStorage);if(!next){const old=loadLedger(localStorage);if(!old)throw Error('belum ada catatan');next=campaignDraftFromLedger(old);saveCampaignDraft(localStorage,next);}campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal memuat: '+err.message;}}));
  actions.append(button('Pulihkan cadangan',()=>{try{if(!confirm('Pulihkan cadangan terakhir yang valid? Perubahan setelah cadangan akan hilang.'))return;const next=restoreCampaignDraft(localStorage);campaign=next;refreshHud();show('correspondence');}catch(err){message.textContent='Gagal memulihkan: '+err.message;}}));
  content.append(actions);const message=e('p','', 'notice');message.setAttribute('role','status');content.append(message);
@@ -92,13 +92,21 @@ function show(panel){
  overlay.hidden=false;close.focus();
 }
 function showInventory(){
- content.append(e('h2','Inventori · Bengkel Malang'));
- content.append(e('p','Stok berikut memakai gudang bengkel Malang yang sama dengan pembelian dan pilihan bengkel. Ini belum inventori seluruh kota. Produksi per turn dan perdagangan belum aktif; stok awal besi/batu bara adalah asumsi playtest.'));
- const stock=campaign.stock.workshops[5],grid=e('div',undefined,'inventory-grid');grid.id='inventory-items';
+ const city=campaign.cities.find(c=>c.id===inventoryCityId&&c.kingdom===PLAYER)??campaign.cities.find(c=>c.id===5);inventoryCityId=city.id;
+ content.append(e('h2',`Inventori · Gudang ${city.name}`));
+ const cityLabel=e('label','Gudang kota '),citySelect=e('select');citySelect.id='inventory-city-select';
+ for(const c of campaign.cities.filter(c=>c.kingdom===PLAYER)){const opt=e('option',c.name);opt.value=String(c.id);citySelect.append(opt);}citySelect.value=String(city.id);cityLabel.append(citySelect);content.append(cityLabel);
+ citySelect.addEventListener('change',()=>{inventoryCityId=Number(citySelect.value);show('finance');});
+ content.append(e('p','Gudang baru dimulai kosong sebagai akun kerajaan, bukan klaim bahwa stok seluruh kota kosong. Stok Malang adalah asumsi playtest lama. Tidak ada perpindahan barang otomatis antarkota.'));
+ if(city.id!==5&&!Object.hasOwn(campaign.stock.cityWarehouses,city.id)){
+  const feedback=e('p','Gudang kerajaan belum dibuka.');feedback.setAttribute('role','status');
+  content.append(button('Buka gudang kerajaan',()=>{try{const next=campaignOpenCityWarehouse(campaign,city.id);saveCampaignDraft(localStorage,next);campaign=next;show('finance');}catch(err){feedback.textContent='Gudang tidak dibuka: '+err.message;}}),feedback);return;
+ }
+ const grid=e('div',undefined,'inventory-grid');grid.id='inventory-items';
  for(const item of INVENTORY_ITEMS){
   const card=e('article',undefined,'inventory-card');card.dataset.item=item.id;
   const img=e('img');img.src=item.image;img.alt='';img.loading='lazy';
-  card.append(img,e('strong',item.name),e('span',`Stok: ${inventoryQuantity(stock,item.id)}`));grid.append(card);
+  const amount=campaignInventoryAvailable(campaign,city.id,item.id);card.append(img,e('strong',item.name),e('span',`Stok: ${amount.total} · Dipesan: ${amount.reserved} · Bebas: ${amount.available}`));grid.append(card);
  }
  content.append(grid);
  const form=e('form');form.id='inventory-discard-form';
@@ -110,9 +118,31 @@ function showInventory(){
  form.addEventListener('submit',ev=>{ev.preventDefault();try{
   if(!qty.validity.valid||!/^\d+$/.test(qty.value))throw Error('jumlah harus bilangan bulat positif');
   const amount=Number(qty.value),item=INVENTORY_ITEMS.find(i=>i.id===select.value);
-  if(!confirm(`Kurangi ${amount} ${item.name} dari gudang Malang?`))return;
-  const next=campaignDiscardInventory(campaign,select.value,amount);saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('finance');
+  if(!confirm(`Kurangi ${amount} ${item.name} dari gudang ${city.name}?`))return;
+  const next=campaignDiscardCityInventory(campaign,city.id,select.value,amount);saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('finance');
  }catch(err){status.textContent='Barang tidak dikurangi: '+err.message;}});
+ content.append(e('h3',`Reservasi manual · Gudang ${city.name}`));
+ content.append(e('p','Barang yang dicadangkan tidak bisa dijual, dibuang, atau dipakai pratinjau produksi. Ini belum membuat kontrak, proyek, atau pasukan. Belum terhubung dengan penyelesaian proyek, perdagangan, atau pasukan.'));
+ const reserve=e('form');reserve.id='inventory-reserve-form';
+ const reserveLabel=e('label','Barang '),reserveItem=e('select');reserveItem.name='item';
+ for(const item of INVENTORY_ITEMS){const opt=e('option',item.name);opt.value=item.id;reserveItem.append(opt);}reserveLabel.append(reserveItem);
+ const countLabel=e('label','Jumlah '),count=e('input');count.name='quantity';count.type='number';count.min='1';count.step='1';count.value='1';count.required=true;countLabel.append(count);
+ const purposeLabel=e('label','Tujuan '),purpose=e('select');purpose.name='purpose';
+ for(const [value,label] of [['construction','Pembangunan'],['trade','Perdagangan'],['military','Militer']]){const o=e('option',label);o.value=value;purpose.append(o);}purposeLabel.append(purpose);
+ const submitReserve=e('button','Cadangkan barang');submitReserve.type='submit';const feedback=e('p','');feedback.setAttribute('role','status');reserve.append(reserveLabel,countLabel,purposeLabel,submitReserve,feedback);content.append(reserve);
+ reserve.addEventListener('submit',ev=>{ev.preventDefault();try{
+  if(!count.validity.valid||!/^\d+$/.test(count.value))throw Error('jumlah harus bilangan bulat positif');
+  const next=campaignReserveStock(campaign,city.id,reserveItem.value,Number(count.value),purpose.value);saveCampaignDraft(localStorage,next);campaign=next;show('finance');
+ }catch(err){feedback.textContent='Reservasi gagal: '+err.message;}});
+ const reservations=e('section');reservations.id='inventory-reservations';
+ for(const entry of campaign.stock.reservations.filter(r=>r.cityId===city.id)){const row=e('p',`${entry.id} · ${INVENTORY_ITEMS.find(i=>i.id===entry.itemId).name} ${entry.quantity} · ${entry.purpose} `);
+  const release=button(`Lepas ${entry.id}`,()=>{try{const next=campaignReleaseStock(campaign,entry.id);saveCampaignDraft(localStorage,next);campaign=next;show('finance');}catch(err){feedback.textContent='Gagal melepas: '+err.message;}});row.append(release);reservations.append(row);
+ }content.append(reservations);
+ const buy=e('form');buy.id='city-purchase-form';
+ const buyLabel=e('label','Beli bahan '),buyMaterial=e('select');buyMaterial.name='material';for(const [id,name] of [['iron','Besi'],['coal','Batu bara']]){const o=e('option',name);o.value=id;buyMaterial.append(o);}buyLabel.append(buyMaterial);
+ const buyQtyLabel=e('label','Jumlah '),buyQty=e('input');buyQty.type='number';buyQty.min='1';buyQty.step='1';buyQty.value='1';buyQty.required=true;buyQtyLabel.append(buyQty);
+ const buySubmit=e('button','Beli ke gudang');buySubmit.type='submit';const buyStatus=e('p','Pembelian pasar lokal tanpa batas dan harga dasar adalah asumsi playtest; bukan perdagangan antarkerajaan.');buyStatus.setAttribute('role','status');buy.append(buyLabel,buyQtyLabel,buySubmit,buyStatus);content.append(buy);
+ buy.addEventListener('submit',ev=>{ev.preventDefault();try{if(!buyQty.validity.valid||!/^\d+$/.test(buyQty.value))throw Error('jumlah harus bilangan bulat positif');const quote=workshopInputQuote(buyMaterial.value,Number(buyQty.value));if(!confirm(`Beli ${buyQty.value} ${buyMaterial.selectedOptions[0].textContent} untuk gudang ${city.name} seharga ${money(quote.costMilli)} koin?`))return;const next=campaignBuyCityMaterial(campaign,city.id,buyMaterial.value,Number(buyQty.value));saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('finance');}catch(err){buyStatus.textContent='Pembelian gagal: '+err.message;}});
  const sale=e('form');sale.id='workshop-sale-form';
  const saleLabel=e('label','Jual stok bebas '),saleItem=e('select');saleItem.name='material';
  for(const [id,name] of [['iron','Besi'],['coal','Batu bara']]){const opt=e('option',name);opt.value=id;saleItem.append(opt);}saleLabel.append(saleItem);
@@ -123,7 +153,7 @@ function showInventory(){
   if(!saleQty.validity.valid||!/^\d+$/.test(saleQty.value))throw Error('jumlah harus bilangan bulat positif');
   const amount=Number(saleQty.value),quote=workshopFreeSaleQuote(saleItem.value,amount);
   if(!confirm(`Jual ${amount} ${saleItem.selectedOptions[0].textContent} untuk ${money(quote.proceedsMilli)} koin?`))return;
-  const next=campaignSellWorkshopStock(campaign,saleItem.value,amount);saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('finance');
+  const next=campaignSellCityStock(campaign,city.id,saleItem.value,amount);saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('finance');
  }catch(err){saleStatus.textContent='Penjualan gagal: '+err.message;}});
  const details=e('details'),summary=e('summary','Aset barang lain · stok belum tersedia');details.append(summary);
  details.append(e('p','Daftar ini hanya memperlihatkan gambar, bukan jumlah inventori atau barang yang dapat diperdagangkan.'));
@@ -136,8 +166,8 @@ function showDraftCashHistory(){
  details.append(e('p',`Saldo awal ${money(history.openingMilli)} · saldo saat ini ${money(history.closingMilli)} koin. Ini riwayat tindakan Januari, bukan laporan pajak/biaya bulanan.`));
  const describe=d=>{
   if(d.type==='gift')return `Hadiah untuk ${d.target}`;
-  if(d.type==='workshop-purchase')return `Pembelian ${d.material==='iron'?'besi':'batu bara'} (${d.quantity})`;
-  if(d.type==='workshop-free-sale')return `Penjualan ${d.material==='iron'?'besi':'batu bara'} (${d.quantity})`;
+  if(d.type==='city-purchase'||d.type==='workshop-purchase')return `Pembelian ${d.material==='iron'?'besi':'batu bara'} (${d.quantity}) · ${campaign.cities.find(c=>c.id===(d.cityId??5))?.name??(d.cityId??5)}`;
+  if(d.type==='city-sale'||d.type==='workshop-free-sale')return `Penjualan ${d.material==='iron'?'besi':'batu bara'} (${d.quantity}) · ${campaign.cities.find(c=>c.id===(d.cityId??5))?.name??(d.cityId??5)}`;
   if(d.type==='building-construction')return `Pembangunan ${d.name} di ${campaign.cities.find(c=>c.id===d.cityId)?.name??d.cityId}`;
   if(d.type==='recruitment')return `Biaya rekrutmen di ${campaign.cities.find(c=>c.id===d.cityId)?.name??d.cityId}`;
   return d.type;
@@ -146,18 +176,19 @@ function showDraftCashHistory(){
  details.append(table(['Transaksi','Masuk','Keluar','Saldo'],history.entries.slice(-30).map(item=>[describe(item.decision),money(item.incomeMilli),money(item.expenseMilli),money(item.balanceMilli)])));
  content.append(details);
 }
-function showCityBuildings(container,region,onChanged){
+function showCityBuildings(container,region,onChanged,allowActions=false){
  container.replaceChildren();if(region.type!=='kota')return;
  const city=campaign?.cities.find(c=>c.id===region.canonicalId),profile=city?.profile??CITY_PROFILES.find(p=>p.id===region.canonicalId);
  if(!profile)return;
  container.append(e('h3',`Bangunan ${region.name} · draft`));
- container.append(e('p',`Slot umum ${profile.buildings.length}/3; produksi khusus dan industri menggunakan slot terpisah. Kepemilikan adalah asumsi peta playtest.`));
+ container.append(e('p',`Slot umum ${profile.buildings.length}/3; produksi khusus dan industri menggunakan slot terpisah. ${allowActions?'Kepemilikan menggunakan daftar skenario awal.':'Lokasi pada peta adalah asumsi playtest.'}`));
  const grid=e('div',undefined,'building-grid');
  for(const [kind,name] of [...profile.buildings.map(name=>['Umum',name]),['Produksi',profile.production],['Industri',profile.industry]]){
   if(!name)continue;const card=e('article',undefined,'building-card'),img=e('img'),path=buildingImage(name);
   if(path){img.src=path;img.alt='';img.loading='lazy';card.append(img);}card.append(e('strong',name),e('span',kind));grid.append(card);
  }
  container.append(grid);
+ if(city?.kingdom===PLAYER&&!allowActions){container.append(e('p','Peta hanya menunjukkan pemetaan sementara; pembangunan dilakukan lewat daftar kota skenario di Buku.'));return;}
  if(city?.kingdom===PLAYER){
   container.append(e('p','Pasar, Benteng dan Arena selesai seketika sebagai aturan playtest (durasi tidak ditentukan sumber); biaya dan 1 Legitimasi dibayar sekarang. Efek operasional belum berjalan karena turn terkunci. Kastil dan Akademia menunggu sistem pemilik/Opinion aristokrat.'));
   const status=e('p');status.setAttribute('role','status');container.append(status);
@@ -219,7 +250,7 @@ function showWorkshop(){
  const saved=campaign.workshopPlans[5];if(saved){category.value=saved.category;tier.value=String(saved.itemTier);}
  const preview=e('p');preview.id='workshop-preview';preview.setAttribute('aria-live','polite');
  const status=e('p');status.id='workshop-status';status.setAttribute('role','status');
- const update=()=>{const spec=equipmentSpec({category:category.value,itemTier:Number(tier.value),workshopTier:1});const estimate=produceEquipment({category:category.value,itemTier:Number(tier.value),workshopTier:1,stock});preview.textContent=`Kapasitas maksimum ${spec.capacity} unit/turn; tiap unit: ${spec.recipe.iron} Besi${spec.recipe.coal?` + ${spec.recipe.coal} Batu bara`:''}. Stok saat ini cukup untuk ${estimate.amount} unit; ini hanya pratinjau, belum memperhitungkan biaya operasional.`;};
+ const update=()=>{const spec=equipmentSpec({category:category.value,itemTier:Number(tier.value),workshopTier:1});const estimate=previewCampaignWorkshopProduction(campaign,category.value,Number(tier.value));preview.textContent=`Kapasitas maksimum ${spec.capacity} unit/turn; tiap unit: ${spec.recipe.iron} Besi${spec.recipe.coal?` + ${spec.recipe.coal} Batu bara`:''}. Stok bebas dan kas cukup untuk ${estimate.amount} unit; biaya ${money(estimate.costMilli)} koin. Pratinjau memakai asumsi 100 pekerja, belum menjalankan produksi${estimate.reason?` (${estimate.reason})`:''}.`;};
  category.addEventListener('change',update);tier.addEventListener('change',update);update();
  const submit=e('button','Simpan pilihan bengkel');submit.type='submit';form.append(categoryLabel,tierLabel,preview,submit,status);content.append(form);
  form.addEventListener('submit',ev=>{ev.preventDefault();try{const next=campaignWorkshopPlan(campaign,5,category.value,Number(tier.value));saveCampaignDraft(localStorage,next);campaign=next;status.textContent=`Pilihan tersimpan: ${category.value} T${tier.value}. Belum diproduksi.`;}catch(err){status.textContent='Pilihan tidak disimpan: '+err.message;}});
@@ -253,9 +284,19 @@ function showRoyalConversion(){
   const next=campaignRoyalConversion(campaign,city.id);saveCampaignDraft(localStorage,next);campaign=next;refreshHud();show('governance');
  }catch(err){message.textContent='Konversi gagal: '+err.message;}});
 }
+// Operasi kota didasarkan pada daftar skenario, bukan poligon playtest.
+function showCityAdministration(){
+ content.append(e('h2','Bangunan kota Singasari · daftar skenario'));
+ content.append(e('p','Pilih kota dari daftar administrasi, tanpa mengasumsikan identitas poligon atau koneksi peta.'));
+ const label=e('label','Kota '),select=e('select');select.id='administration-city-select';
+ for(const city of campaign.cities.filter(c=>c.kingdom===PLAYER)){const opt=e('option',city.name);opt.value=String(city.id);select.append(opt);}label.append(select);content.append(label);
+ const section=e('section');section.id='administration-building-info';content.append(section);
+ const render=()=>{const city=campaign.cities.find(c=>c.id===Number(select.value));if(city)showCityBuildings(section,{type:'kota',canonicalId:city.id,name:city.name},render,true);};
+ select.addEventListener('change',render);render();
+}
 function showBook(){
  addNotice('Data bersumber dari dokumen; draft parsial belum merupakan kampanye yang dapat dimainkan. Opinion kota dan keluarga ditampilkan setelah draft dimulai atau dimuat.');
- if(campaign){showWorkshop();showRoyalConversion();}
+ if(campaign){showCityAdministration();showWorkshop();showRoyalConversion();}
  content.append(e('h2','25 kota kanonis'),table(['ID','Kota','Kerajaan','Status','NPD','Opinion','Profil pemimpin sumber','Bangunan umum','Produksi khusus','Industri'],(campaign?.cities??CITIES).map(c=>[c.id,c.name,c.kingdom,c.status,c.npd,c.opinion??'—',campaign?.characters.find(p=>p.sourceRole==='kota' && p.sourceLocationId===c.id && !p.retiredCity)?.name??'—',c.profile?.buildings.join(', ')??'—',c.profile?.production??'—',c.profile?.industry??'—'])));
  content.append(e('h2','22 desa kanonis'),table(['ID','Desa','Kota induk','Pajak dasar','Kepala menurut sumber'],(campaign?.villages??VILLAGES).map(v=>[v.id,v.name,(campaign?.cities??CITIES).find(c=>c.id===v.parentCityId)?.name??'—',v.baseTax,campaign?.characters.find(p=>p.id===v.headId)?.name??'—'])));
  if(campaign && campaign.diplomacy.mission)content.append(e('p',`Diplomat Ki Wira Candra bertugas di ${campaign.diplomacy.mission.target}.`));
