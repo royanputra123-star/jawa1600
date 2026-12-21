@@ -40,8 +40,8 @@ public final class MainActivity extends Activity {
                 String asset=path.substring(1);
                 try {
                     InputStream input=getAssets().open(asset);
-                    String mime=asset.endsWith(".html")?"text/html":asset.endsWith(".css")?"text/css":asset.endsWith(".js")?"application/javascript":asset.endsWith(".svg")?"image/svg+xml":asset.endsWith(".json")?"application/json":"application/octet-stream";
-                    return new WebResourceResponse(mime,"UTF-8",input);
+                    String mime=asset.endsWith(".html")?"text/html":asset.endsWith(".css")?"text/css":asset.endsWith(".js")?"application/javascript":asset.endsWith(".svg")?"image/svg+xml":asset.endsWith(".json")?"application/json":asset.endsWith(".png")?"image/png":asset.endsWith(".jpg")||asset.endsWith(".jpeg")?"image/jpeg":"application/octet-stream";
+                    return new WebResourceResponse(mime,(mime.equals("image/png") || mime.equals("image/jpeg"))?null:"UTF-8",input);
                 } catch (IOException e) { return denied(); }
             }
         });

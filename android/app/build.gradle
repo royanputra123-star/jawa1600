@@ -14,6 +14,8 @@ def copyWebAssets = tasks.register('copyWebAssets', Sync) {
         include 'karakter anak2/**', 'karakter dewasa/**', 'karakter raja/**'
         into 'assets/karakter'
     }
+    from('../../assets/items') { include '*.png'; into 'assets/items' }
+    from('../../assets/bangunan') { include '**/*.png'; into 'assets/bangunan' }
     from('../../assets/map') {
         include 'peta_47_wilayah.svg', 'wilayah_47.json', 'pemetaan-playtest.json'
         into 'assets/map'
