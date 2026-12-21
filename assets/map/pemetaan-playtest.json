@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "status": "sementara-playtest",
+  "description": "Pemetaan poligon perkiraan untuk playtest, bukan geografi kanonis atau hasil verifikasi PDF.",
+  "mapping": [
+    {
+      "regionId": "region-01",
+      "type": "kota",
+      "canonicalId": 30
+    },
+    {
+      "regionId": "region-02",
+      "type": "desa",
+      "canonicalId": 17
+    },
+    {
+      "regionId": "region-03",
+      "type": "desa",
+      "canonicalId": 18
+    },
+    {
+      "regionId": "region-04",
+      "type": "kota",
+      "canonicalId": 31
+    },
+    {
+      "regionId": "region-05",
+      "type": "kota",
+      "canonicalId": 1
+    },
+    {
+      "regionId": "region-06",
+      "type": "desa",
+      "canonicalId": 19
+    },
+    {
+      "regionId": "region-07",
+      "type": "kota",
+      "canonicalId": 2
+    },
+    {
+      "regionId": "region-08",
+      "type": "kota",
+      "canonicalId": 3
+    },
+    {
+      "regionId": "region-09",
+      "type": "desa",
+      "canonicalId": 14
+    },
+    {
+      "regionId": "region-10",
+      "type": "desa",
+      "canonicalId": 15
+    },
+    {
+      "regionId": "region-11",
+      "type": "desa",
+      "canonicalId": 16
+    },
+    {
+      "regionId": "region-12",
+      "type": "kota",
+      "canonicalId": 24
+    },
+    {
+      "regionId": "region-13",
+      "type": "desa",
+      "canonicalId": 11
+    },
+    {
+      "regionId": "region-14",
+      "type": "kota",
+      "canonicalId": 29
+    },
+    {
+      "regionId": "region-15",
+      "type": "kota",
+      "canonicalId": 25
+    },
+    {
+      "regionId": "region-16",
+      "type": "desa",
+      "canonicalId": 12
+    },
+    {
+      "regionId": "region-17",
+      "type": "desa",
+      "canonicalId": 13
+    },
+    {
+      "regionId": "region-18",
+      "type": "kota",
+      "canonicalId": 26
+    },
+    {
+      "regionId": "region-19",
+      "type": "desa",
+      "canonicalId": 5
+    },
+    {
+      "regionId": "region-20",
+      "type": "kota",
+      "canonicalId": 28
+    },
+    {
+      "regionId": "region-21",
+      "type": "kota",
+      "canonicalId": 12
+    },
+    {
+      "regionId": "region-22",
+      "type": "desa",
+      "canonicalId": 7
+    },
+    {
+      "regionId": "region-23",
+      "type": "kota",
+      "canonicalId": 14
+    },
+    {
+      "regionId": "region-24",
+      "type": "kota",
+      "canonicalId": 11
+    },
+    {
+      "regionId": "region-25",
+      "type": "desa",
+      "canonicalId": 2
+    },
+    {
+      "regionId": "region-26",
+      "type": "desa",
+      "canonicalId": 6
+    },
+    {
+      "regionId": "region-27",
+      "type": "kota",
+      "canonicalId": 5
+    },
+    {
+      "regionId": "region-28",
+      "type": "kota",
+      "canonicalId": 10
+    },
+    {
+      "regionId": "region-29",
+      "type": "desa",
+      "canonicalId": 1
+    },
+    {
+      "regionId": "region-30",
+      "type": "desa",
+      "canonicalId": 3
+    },
+    {
+      "regionId": "region-31",
+      "type": "kota",
+      "canonicalId": 21
+    },
+    {
+      "regionId": "region-32",
+      "type": "kota",
+      "canonicalId": 6
+    },
+    {
+      "regionId": "region-33",
+      "type": "desa",
+      "canonicalId": 4
+    },
+    {
+      "regionId": "region-34",
+      "type": "kota",
+      "canonicalId": 20
+    },
+    {
+      "regionId": "region-35",
+      "type": "kota",
+      "canonicalId": 7
+    },
+    {
+      "regionId": "region-36",
+      "type": "desa",
+      "canonicalId": 8
+    },
+    {
+      "regionId": "region-37",
+      "type": "desa",
+      "canonicalId": 9
+    },
+    {
+      "regionId": "region-38",
+      "type": "desa",
+      "canonicalId": 10
+    },
+    {
+      "regionId": "region-39",
+      "type": "kota",
+      "canonicalId": 19
+    },
+    {
+      "regionId": "region-40",
+      "type": "desa",
+      "canonicalId": 22
+    },
+    {
+      "regionId": "region-41",
+      "type": "kota",
+      "canonicalId": 9
+    },
+    {
+      "regionId": "region-42",
+      "type": "kota",
+      "canonicalId": 23
+    },
+    {
+      "regionId": "region-43",
+      "type": "kota",
+      "canonicalId": 17
+    },
+    {
+      "regionId": "region-44",
+      "type": "desa",
+      "canonicalId": 21
+    },
+    {
+      "regionId": "region-45",
+      "type": "kota",
+      "canonicalId": 16
+    },
+    {
+      "regionId": "region-46",
+      "type": "kota",
+      "canonicalId": 15
+    },
+    {
+      "regionId": "region-47",
+      "type": "desa",
+      "canonicalId": 20
+    }
+  ],
+  "seaRoutes": [
+    [
+      "region-41",
+      "region-42"
+    ],
+    [
+      "region-45",
+      "region-46"
+    ]
+  ]
+}
