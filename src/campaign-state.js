@@ -11,13 +11,16 @@ import {giveMoney} from './diplomacy-system.js';
 import {assignMission,recallMission} from './diplomatic-mission.js';
 import {equipmentSpec} from './industry-system.js';
 import {taxPolicyRule,clampOpinion} from './rules.js';
+import {INVENTORY_ITEMS,inventoryQuantity} from './inventory-catalog.js';
 
 const opinionByCity={1:60,2:52,3:56,5:62,6:54,7:58,9:57,10:61,11:50,12:55,14:48,15:60,16:58,17:53,19:59,20:51,21:57,23:50,24:62,25:53,26:55,28:51,29:61,30:57,31:52};
 const families=[['Rajasa',68],['Panjalu',66],['Kalingga',64],['Isyana',70],['Syailendra',62],['Sanjaya',63],['Medang',61],['Brawijaya',39],['Amoghapasa',46],['Janggala',34],['Galuh',52],['Tarumanagara',57],['Mangkunegaran',31]];
 const officials=[{id:1055,name:'Mpu Naradipa',role:'Penasihat Utama',age:50,intelligence:67},{id:1056,name:'Rakryan Dharmakara',role:'Hakim Agung',age:48,intelligence:67},{id:1057,name:'Ki Wira Candra',role:'Diplomat',age:43,intelligence:45},{id:1058,name:'Dyah Ganggawati',role:'Bendahara',age:39,intelligence:56}];
 const MAX_DECISIONS=10000;
-export const DRAFT_KEY='jawa1600.campaign-draft.v9';
-export const BACKUP_DRAFT_KEY='jawa1600.campaign-draft.v9.backup';
+export const DRAFT_KEY='jawa1600.campaign-draft.v10';
+export const BACKUP_DRAFT_KEY='jawa1600.campaign-draft.v10.backup';
+export const V9_DRAFT_KEY='jawa1600.campaign-draft.v9';
+export const V9_BACKUP_DRAFT_KEY='jawa1600.campaign-draft.v9.backup';
 export const V8_DRAFT_KEY='jawa1600.campaign-draft.v8';
 export const V8_BACKUP_DRAFT_KEY='jawa1600.campaign-draft.v8.backup';
 export const V7_DRAFT_KEY='jawa1600.campaign-draft.v7';
@@ -31,7 +34,7 @@ export const V3_DRAFT_KEY='jawa1600.campaign-draft.v3';
 export const PREVIOUS_DRAFT_KEY='jawa1600.campaign-draft.v2';
 export const LEGACY_DRAFT_KEY='jawa1600.campaign-draft.v1';
 
-function base(version=9) {
+function base(version=10) {
  return {
   version,kind:'incomplete-campaign-draft',turn:1,date:{year:1500,month:1},status:'incomplete',
   points:version>=6?{legitimacy:25,law:25,diplomacy:25}:{legitimacy:null,law:null,diplomacy:null},
@@ -115,6 +118,15 @@ function applyWorkshopPurchase(draft,material,quantity){
  cash.coinsMilli-=quote.costMilli;stock[material]+=quantity;
  draft.decisions.push({type:'workshop-purchase',material,quantity});
 }
+// Pengurangan memakai stok yang sama dengan bengkel/pembelian, tanpa kas.
+function applyInventoryDiscard(draft,itemId,quantity){
+ if(draft.decisions.length>=MAX_DECISIONS||!INVENTORY_ITEMS.some(item=>item.id===itemId)||!Number.isSafeInteger(quantity)||quantity<1)throw Error('barang atau jumlah tidak valid');
+ const stock=draft.stock.workshops[5],available=inventoryQuantity(stock,itemId);
+ if(!Number.isSafeInteger(available)||available<quantity)throw Error('stok tidak cukup');
+ if(itemId==='iron'||itemId==='coal')stock[itemId]-=quantity;
+ else {const match=/^(senjata|zirah)([1-3])$/.exec(itemId);stock[match[1]][Number(match[2])-1]-=quantity;}
+ draft.decisions.push({type:'inventory-discard',itemId,quantity});
+}
 // h.130 §5.2, 1.000 orang/batch dan empat turn. Lokasi ibu kota
 // terpisah dari lokasi 8.000 pasukan awal yang belum diketahui.
 export function recruitmentCostMilli(city){
@@ -153,6 +165,7 @@ function validateVersion(state,version) {
    else if(version>=5 && d.type==='workshop' && Object.keys(d).length===4 && Number.isInteger(d.cityId) && typeof d.category==='string' && Number.isInteger(d.itemTier))applyWorkshopPlan(expected,d.cityId,d.category,d.itemTier);
    else if(version>=7 && d.type==='royal-conversion' && Object.keys(d).length===2 && Number.isSafeInteger(d.cityId))applyRoyalConversion(expected,d.cityId);
    else if(version>=7 && d.type==='tax-policy' && Object.keys(d).length===2 && typeof d.policy==='string')applyTaxPolicy(expected,d.policy);
+   else if(version>=10 && d.type==='inventory-discard' && Object.keys(d).length===3 && typeof d.itemId==='string' && Number.isSafeInteger(d.quantity))applyInventoryDiscard(expected,d.itemId,d.quantity);
    else if(version>=9 && d.type==='workshop-purchase' && Object.keys(d).length===3 && typeof d.material==='string' && Number.isSafeInteger(d.quantity))applyWorkshopPurchase(expected,d.material,d.quantity);
    else if(version>=9 && d.type==='recruitment' && Object.keys(d).length===2 && Number.isSafeInteger(d.cityId))applyRecruitment(expected,d.cityId);
    else if(version>=3 && d.type==='mission' && Object.keys(d).length===2 && (typeof d.target==='string'||d.target===null))applyMission(expected,d.target);
@@ -161,7 +174,11 @@ function validateVersion(state,version) {
   return equal(state,expected);
  }catch{return false;}
 }
-export function validateCampaignDraft(state){return validateVersion(state,9);}
+export function validateCampaignDraft(state){return validateVersion(state,10);}
+export function campaignDiscardInventory(state,itemId,quantity){
+ if(!validateCampaignDraft(state))throw Error('state kampanye parsial tidak valid');
+ const next=structuredClone(state);applyInventoryDiscard(next,itemId,quantity);return next;
+}
 export function campaignWorkshopPurchase(state,material,quantity){
  if(!validateCampaignDraft(state))throw Error('state kampanye parsial tidak valid');
  const next=structuredClone(state);applyWorkshopPurchase(next,material,quantity);return next;
@@ -218,11 +235,14 @@ function migrateDraft(state, version){
   else if(d.type==='workshop')applyWorkshopPlan(migrated,d.cityId,d.category,d.itemTier);
   else if(d.type==='tax-policy')applyTaxPolicy(migrated,d.policy);
   else if(d.type==='royal-conversion')applyRoyalConversion(migrated,d.cityId);
+  else if(d.type==='workshop-purchase')applyWorkshopPurchase(migrated,d.material,d.quantity);
+  else if(d.type==='recruitment')applyRecruitment(migrated,d.cityId);
  }
  return migrated;
 }
 export function restoreCampaignDraft(storage){
  let raw=storage.getItem(BACKUP_DRAFT_KEY),legacy=0;
+ if(raw===null){raw=storage.getItem(V9_BACKUP_DRAFT_KEY);if(raw!==null)legacy=9;}
  if(raw===null){raw=storage.getItem(V8_BACKUP_DRAFT_KEY);if(raw!==null)legacy=8;}
  if(raw===null){raw=storage.getItem(V7_BACKUP_DRAFT_KEY);if(raw!==null)legacy=7;}
  if(raw===null){raw=storage.getItem(V6_BACKUP_DRAFT_KEY);if(raw!==null)legacy=6;}
@@ -236,6 +256,7 @@ export function restoreCampaignDraft(storage){
 }
 export function loadCampaignDraft(storage){
  let raw=storage.getItem(DRAFT_KEY),legacy=0;
+ if(raw===null){raw=storage.getItem(V9_DRAFT_KEY);if(raw!==null)legacy=9;}
  if(raw===null){raw=storage.getItem(V8_DRAFT_KEY);if(raw!==null)legacy=8;}
  if(raw===null){raw=storage.getItem(V7_DRAFT_KEY);if(raw!==null)legacy=7;}
  if(raw===null){raw=storage.getItem(V6_DRAFT_KEY);if(raw!==null)legacy=6;}

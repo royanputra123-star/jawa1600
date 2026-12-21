@@ -79,3 +79,9 @@ Kerangka turn menolak kartu event kosong dan handler asinkron, serta menyediakan
 ## Peta playtest dari unggahan
 
 JSON yang diunggah identik dengan peta yang sudah digunakan; geometri dan file aslinya tidak diubah. Pemetaan sementara terpisah `assets/map/pemetaan-playtest.json` menghubungkan 47 poligon ke skenario, dengan warna kerajaan awal, nama yang dapat ditampilkan, pilihan wilayah di peta/daftar, dan dua kandidat jalur laut visual. Nama dan penempatan bukan klaim peta historis. Tujuh desa tidak berbatasan langsung dengan kota induknya pada pemetaan ini; detail desa menampilkan peringatan tersebut. Daftar dan peta menampilkan data draft bila tersedia tanpa mengubah save. Zoom, pinch dan pan tetap tersedia; latar laut diperbaiki saat diperbesar. Rute hanya visual, dan perdagangan, pembangunan, perang, okupasi dinamis, serta turn belum terintegrasi.
+
+## Draft v10: inventori bengkel dan katalog bangunan (parsial)
+
+Kotak harta menampilkan stok bengkel Malang dengan gambar barang dan memungkinkan pengurangan stok dengan konfirmasi. Stok ini sama dengan yang digunakan untuk pembelian bahan dan rencana bengkel, bukan inventori kerajaan lengkap; gambar barang lain hanyalah katalog tanpa stok. Replay v10 memvalidasi pengurangan dan mempertahankan pembelian/rekrutmen ketika draft atau cadangan v9 dimigrasi tanpa menghapus sumber. Pada pilihan kota peta tersedia gambar profil bangunan awal dan pratinjau harga bangunan umum; tombol pembangunan dinonaktifkan. Aset gambar juga disertakan dalam konfigurasi APK.
+
+**Belum selesai:** membangun, inventori seluruh barang, produksi per turn, perdagangan dengan mitra dan diplomasi lengkap. Turn tetap dikunci karena sepuluh fase wajib, termasuk event, belum terhubung ke kampanye; gambar/pratinjau bukan klaim operasi berjalan. Pemetaan kota tetap sementara untuk playtest.
