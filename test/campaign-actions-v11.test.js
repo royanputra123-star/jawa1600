@@ -38,3 +38,8 @@ test('laporan kas merekonstruksi transaksi aktual termasuk rekrutmen hanya ketik
  const built=campaignBuildPublic(newCampaignDraft(),5,'Benteng');assert.equal(campaignCashHistory(built).entries[0].expenseMilli,350000);
  const bad=structuredClone(s);bad.diplomacy.kingdoms.Singasari.coinsMilli++;assert.throws(()=>campaignCashHistory(bad));
 });
+
+test('simpan dan pulihkan transaksi gabungan v11 tanpa kehilangan bangunan atau stok',()=>{
+ const db=store();let state=campaignSellWorkshopStock(newCampaignDraft(),'iron',100);state=campaignBuildPublic(state,5,'Benteng');saveCampaignDraft(db,state);
+ const loaded=loadCampaignDraft(db);assert.deepEqual(loaded,state);assert.equal(loaded.stock.workshops[5].iron,900);assert.ok(loaded.cities.find(c=>c.id===5).profile.buildings.includes('Benteng'));
+});

@@ -292,16 +292,9 @@ export function saveCampaignDraft(storage,state){
 function migrateDraft(state, version){
  if(!validateVersion(state,version))throw Error('draft lama rusak atau versi tidak didukung');
  const migrated=base();
- for(const d of state.decisions){
-  if(d.type==='gift')applyGift(migrated,d.target,d.amountMilli);
-  else if(d.type==='mission')applyMission(migrated,d.target);
-  else if(d.type==='workshop')applyWorkshopPlan(migrated,d.cityId,d.category,d.itemTier);
-  else if(d.type==='tax-policy')applyTaxPolicy(migrated,d.policy);
-  else if(d.type==='royal-conversion')applyRoyalConversion(migrated,d.cityId);
-  else if(d.type==='workshop-purchase')applyWorkshopPurchase(migrated,d.material,d.quantity);
-  else if(d.type==='recruitment')applyRecruitment(migrated,d.cityId);
-  else if(d.type==='inventory-discard')applyInventoryDiscard(migrated,d.itemId,d.quantity);
- }
+ // Gunakan dispatcher validasi yang sama: jenis keputusan baru tidak
+ // boleh diam-diam hilang dari migrasi berikutnya.
+ for(const d of state.decisions)replayDecision(migrated,d,version);
  return migrated;
 }
 export function restoreCampaignDraft(storage){

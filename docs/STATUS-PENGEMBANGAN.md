@@ -91,3 +91,9 @@ Kotak harta menampilkan stok bengkel Malang dengan gambar barang dan memungkinka
 Pemain dapat membangun Pasar, Benteng atau Arena pada kota Singasari dengan slot tersedia, membayar kas dan Legitimasi, dan menerima bonus Opinion sekali; penyelesaian seketika merupakan asumsi playtest yang dicatat di `DECISIONS.md`. Stok bebas besi dan batu bara di Malang dapat dijual sebesar 90% harga dasar. Kedua tindakan disimpan dan divalidasi melalui replay; migrasi draft/cadangan v10 mempertahankan keputusan lama. Riwayat kas draft direkonstruksi dari transaksi aktual, termasuk biaya rekrutmen yang benar-benar dibayar; ini bukan laporan keuangan bulanan. Bangunan baru belum beroperasi secara bulanan.
 
 Ini bukan penyelesaian kampanye: produksi/inventori menyeluruh, pajak dan biaya turn, perdagangan antarkerajaan dan kapal, diplomasi, perang, pemberontakan, katalog event, generasi/suksesi, dan turn terpusat masih belum selesai. Tombol akhir bulan tetap terkunci. Jangan menganggap tes modul atau tindakan draft sebagai simulasi kampanye panjang.
+
+## Pengembangan produksi kota (belum turn kampanye)
+
+Mesin produksi berbasis konfigurasi kini menangani T1–T3, stok per kota, pekerja terbatas, konsumsi bahan sebelum hasil, kas non-negatif, bangunan rusak/nonaktif, resep senjata/zirah, dan laporan produksi. Ia dapat dipakai bersama kalkulator ekonomi terbatas dengan kas yang sama, tetapi **belum terhubung ke draft/save/turn pemain**. Pekerja, biaya, beberapa bahan dan resep meriam/amunisi adalah asumsi playtest yang dijelaskan di `DECISIONS.md`.
+
+Uji subsistem 1, 12, 100, 781 dan 1.212 bulan memeriksa produksi, kas dan serialisasi, bukan simulasi kampanye lengkap. Diplomasi, perdagangan antarkerajaan, AI, perang, pemberontakan, event, usia dan suksesi belum berjalan sebagai kampanye, sehingga tombol turn tetap dikunci. Belum ada APK baru yang dibangun atau diuji di perangkat.
