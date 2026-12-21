@@ -1,4 +1,4 @@
-// Revisi PDF halaman fisik 61: aktivasi tahunan dan WB-01–04 saja.
+// Revisi PDF halaman fisik 61: aktivasi tahunan, WB-01–04 dan WB-07.
 // Ini bukan seluruh sistem ancaman, perang atau event Barat.
 import {calendar, clampOpinion} from './rules.js';
 export const WESTERN_POWERS=Object.freeze(['Inggris','Spanyol','Portugal','Belanda']);
@@ -44,4 +44,22 @@ export function resolveWesternIntro(state,card,choice) {
   else {w.opinionToPlayer=clampOpinion(w.opinionToPlayer-3);w.influence=clampOpinion(w.influence+1);}
   next.seenEvents.push(event.id);
   return next;
+}
+
+// WB-07 tidak membutuhkan kota/pelabuhan atau hubungan yang belum dibuktikan.
+// Kandidat lain belum disuplai: jangan menyamakan ini dengan katalog yang lengkap.
+export function westernAudienceCandidates(state,turn) {
+  checkState(state);calendar(turn);
+  if(turn<782 || state.seenEvents.includes('WB-07'))return [];
+  const targets=WESTERN_POWERS.filter(name=>state.west[name].active).map(id=>({id,options:state.coinsMilli>=10000?['A','B']:['B']}));
+  return targets.length?[{id:'WB-07',chain:false,targets}]:[];
+}
+export function resolveWesternAudience(state,card,choice) {
+  checkState(state);
+  if(!card || card.id!=='WB-07' || !Number.isInteger(card.turn) || card.turn<782 || card.turn>1212 || !WESTERN_POWERS.includes(card.target) || !state.west[card.target].active || state.seenEvents.includes(card.id) || !Array.isArray(card.options) || !card.options.includes(choice) || !['A','B'].includes(choice))throw Error('event audiensi Barat tidak sah atau sudah diproses');
+  if(choice==='A' && state.coinsMilli<10000)throw Error('kas tidak cukup');
+  const next=structuredClone(state),w=next.west[card.target];
+  if(choice==='A'){next.coinsMilli-=10000;w.opinionToPlayer=clampOpinion(w.opinionToPlayer+6);w.influence=clampOpinion(w.influence+2);}
+  else {w.opinionToPlayer=clampOpinion(w.opinionToPlayer-4);w.influence=clampOpinion(w.influence-1);}
+  next.seenEvents.push(card.id);return next;
 }
