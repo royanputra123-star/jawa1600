@@ -1,7 +1,7 @@
+import {buildPlaytestMap} from '../src/playtest-map.js';
 import {characterPortrait} from '../src/family-portraits.js';
 import {CITIES} from '../src/cities.js';
 import {VILLAGES} from '../src/villages.js';
-import {validateMap} from '../src/map-system.js';
 import {equipmentSpec,produceEquipment} from '../src/industry-system.js';
 import {taxPolicyRule,averageOpinion} from '../src/rules.js';
 import {estimateCityTax} from '../src/monthly-economy.js';
@@ -236,40 +236,71 @@ function showRecruitment(){
  for(const [id,queue] of Object.entries(campaign.military.recruitment))for(const [index,batch] of queue.entries())rows.push([campaign.cities.find(c=>c.id===Number(id)).name,index+1,batch.startedTurn===null?'Menunggu':`Mulai turn ${batch.startedTurn} · selesai turn ${batch.dueTurn}`,money(batch.paidMilli)]);
  if(rows.length)content.append(table(['Kota','Antrean','Status','Dibayar'],rows));
 }
-// Daftar skenario memiliki identitas, tetapi belum ada bukti nama pada poligon.
-// Memilih daftar ini tidak mengubah atau mengklaim pemetaan wilayah SVG.
-function showScenarioDirectory(){
- content.append(e('h2','Daftar kota dan desa skenario'));
- content.append(e('p','Nama berikut berasal dari tabel skenario PDF. Pilihan ini belum mengidentifikasi poligon peta.'));
- const label=e('label','Lihat informasi wilayah '),select=e('select');select.id='scenario-region-select';
+// Daftar sekaligus alternatif keyboard untuk memilih poligon playtest.
+function showScenarioDirectory(container,regions,onSelect){
+ container.append(e('h2','Daftar wilayah · pemetaan playtest'));
+ container.append(e('p','Nama berasal dari skenario; penempatannya pada peta bersifat sementara. Pilih nama untuk menyorot wilayah.'));
+ const label=e('label','Pilih wilayah '),select=e('select');select.id='scenario-region-select';
  const blank=e('option','Pilih kota atau desa');blank.value='';select.append(blank);
- const cities=campaign?.cities??CITIES,villages=campaign?.villages??VILLAGES;
- for(const [title,rows] of [['Kota',cities],['Desa',villages]]){
+ for(const [type,title] of [['kota','Kota'],['desa','Desa']]){
   const group=document.createElement('optgroup');group.label=title;
-  for(const row of rows){const option=e('option',row.name);option.value=`${title.toLowerCase()}:${row.id}`;group.append(option);}select.append(group);
+  for(const region of regions.filter(r=>r.type===type).sort((a,b)=>a.name.localeCompare(b.name,'id'))){const option=e('option',region.name);option.value=`${region.type}:${region.canonicalId}`;group.append(option);}select.append(group);
  }
- label.append(select);content.append(label);
- const info=e('p','Pilih nama dari daftar untuk melihat data skenario.');info.id='scenario-region-info';info.setAttribute('aria-live','polite');content.append(info);
- select.addEventListener('change',()=>{
-  const [type,id]=select.value.split(':'),record=(type==='kota'?cities:villages).find(r=>r.id===Number(id));
-  if(!record){info.textContent='Pilih nama dari daftar untuk melihat data skenario.';return;}
-  if(type==='kota')info.textContent=`Kota ${record.name} · Kerajaan/pemilik awal: ${record.kingdom} · Status ${record.status} · NPD ${record.npd} · Opinion ${record.opinion??'—'} · Poligon belum terverifikasi.`;
-  else {const parent=cities.find(c=>c.id===record.parentCityId);info.textContent=`Desa ${record.name} · Kota induk ${parent?.name??'—'} · Kerajaan/pemilik awal: ${parent?.kingdom??'—'} · Pajak dasar ${record.baseTax} · Poligon belum terverifikasi.`;}
- });
+ label.append(select);container.append(label);
+ const info=e('p','Pilih nama dari daftar atau sentuh wilayah pada peta.');info.id='scenario-region-info';info.setAttribute('aria-live','polite');container.append(info);
+ select.addEventListener('change',()=>{const region=regions.find(r=>`${r.type}:${r.canonicalId}`===select.value);if(region)onSelect(region,true);});
+ return {select,info};
 }
 async function showMap(){
  content.append(document.querySelector('#map-template').content.cloneNode(true));
- showScenarioDirectory();
+ const directory=e('section');directory.id='map-directory';content.append(directory);
  showRecruitment();
  showEquipmentPreview();
  const mapObject=content.querySelector('#map'), info=content.querySelector('#region-info');
- let map;
- try {const response=await fetch('../assets/map/wilayah_47.json');if(!response.ok)throw Error('file tidak dapat dimuat');map=await response.json();const errors=validateMap(map);if(errors.length)throw Error(errors.join('; '));}
+ let map,regions;
+ try {
+  const [geometryResponse,mappingResponse]=await Promise.all([fetch('../assets/map/wilayah_47.json'),fetch('../assets/map/pemetaan-playtest.json')]);
+  if(!geometryResponse.ok||!mappingResponse.ok)throw Error('file tidak dapat dimuat');
+  map=await geometryResponse.json();const mapping=await mappingResponse.json();
+  regions=buildPlaytestMap(map,mapping,campaign?.cities??CITIES,campaign?.villages??VILLAGES);
+ }
  catch(err){info.textContent='Peta tidak dapat dimuat: '+err.message;return;}
  if(!mapObject.isConnected)return;
- const byId=new Map(map.regions.map(r=>[r.id,r]));
+ const byId=new Map(regions.map(r=>[r.id,r]));
  function init(){
   const svg=mapObject.contentDocument?.documentElement;if(!svg){info.textContent='Gambar peta tidak dapat dibuka.';return;}
+  // SVG percentage-sized sea shrinks with the changed viewBox; pin to the full map.
+  const sea=svg.getElementById('sea');if(sea){sea.setAttribute('width',map.viewBox[0]);sea.setAttribute('height',map.viewBox[1]);}
+  const colors={Singasari:'#e49d55',Kadiri:'#ce6864',Kanjuruhan:'#ad86c8',Kahuripan:'#5ca9ac',Jenggala:'#d7bd64',Mataram:'#8daa64',Kalingga:'#7b9fcb'};
+  for(const r of regions){const path=svg.getElementById(r.id);if(path){path.setAttribute('fill',colors[r.kingdom]??'#a8a8a8');path.setAttribute('aria-label',`${r.type} ${r.name}, pemetaan sementara`);}}
+  const svgNS='http://www.w3.org/2000/svg';
+  const routes=svg.ownerDocument.createElementNS(svgNS,'g');routes.id='playtest-sea-routes';routes.setAttribute('pointer-events','none');
+  for(const r of regions)for(const id of r.neighborsSea)if(r.id<id){const other=byId.get(id),line=svg.ownerDocument.createElementNS(svgNS,'line');line.setAttribute('x1',r.center[0]);line.setAttribute('y1',r.center[1]);line.setAttribute('x2',other.center[0]);line.setAttribute('y2',other.center[1]);line.setAttribute('stroke','#325674');line.setAttribute('stroke-width','4');line.setAttribute('stroke-dasharray','10 8');line.setAttribute('opacity','0.8');routes.append(line);}
+  svg.insertBefore(routes,svg.getElementById('settlements'));
+  const labels=svg.ownerDocument.createElementNS(svgNS,'g');labels.id='playtest-labels';labels.setAttribute('display','none');labels.setAttribute('pointer-events','none');
+  for(const r of regions){const text=svg.ownerDocument.createElementNS(svgNS,'text');text.setAttribute('x',r.center[0]);text.setAttribute('y',r.center[1]+28);text.setAttribute('text-anchor','middle');text.setAttribute('font-family','sans-serif');text.setAttribute('font-size','13');text.setAttribute('font-weight','bold');text.setAttribute('fill','#fff');text.setAttribute('stroke','#352619');text.setAttribute('stroke-width','3');text.setAttribute('paint-order','stroke');text.textContent=(r.capital?'★ ':'')+r.name;labels.append(text);}
+  svg.append(labels);
+  const labelsButton=content.querySelector('#map-labels');
+  labelsButton.addEventListener('click',()=>{const visible=labels.getAttribute('display')==='none';labels.setAttribute('display',visible?'inline':'none');labelsButton.setAttribute('aria-pressed',String(visible));labelsButton.textContent=visible?'Sembunyikan nama':'Tampilkan nama';});
+  const legend=e('div',undefined,'map-legend');legend.setAttribute('aria-label','Legenda kerajaan pada peta sementara');
+  for(const [kingdom,color] of Object.entries(colors)){const item=e('span',kingdom),swatch=e('i');swatch.style.backgroundColor=color;swatch.setAttribute('aria-hidden','true');item.prepend(swatch);legend.append(item);}
+  legend.append(e('span','Garis putus-putus: rute laut playtest, belum aktif'));
+  content.querySelector('.map-window').after(legend);
+  let selected=null;
+  const directoryControls=showScenarioDirectory(directory,regions,(region,focus)=>selectRegion(region,focus));
+  const names=ids=>ids.map(id=>byId.get(id)?.name??id).join(', ')||'tidak ada';
+  function selectRegion(region,focus=false){
+   if(selected){const old=svg.getElementById(selected.id);if(old){if(selected.style===null)old.removeAttribute('style');else old.setAttribute('style',selected.style);}}
+   const path=svg.getElementById(region.id);selected={id:region.id,style:path?.getAttribute('style')??null};if(path){path.style.stroke='#fff5b0';path.style.strokeWidth='7';}
+   let details=region.type==='kota'?`Status ${region.status} · NPD ${region.npd} · Opinion ${region.opinion??'—'}`:`Kota induk ${region.parentCityName} · Pajak dasar ${region.tax}`;
+   if(region.type==='desa'&&!region.neighborsLand.includes(region.parentRegionId))details+=' · Kota induk tidak bertetangga di pemetaan ini';
+   const city=region.type==='kota'?campaign?.cities.find(c=>c.id===region.canonicalId):null;
+   if(city?.kingdom===PLAYER)details+=` · Bangunan awal: ${city.profile.buildings.join(', ')||'—'} · Produksi khusus: ${city.profile.production??'—'} · Industri: ${city.profile.industry??'—'} · Pembangunan dan operasi kota belum aktif`;
+
+   const text=`${region.type==='kota'?'Kota':'Desa'} ${region.name} · ${region.id} · pemetaan sementara playtest · Kerajaan, pemilik legal dan pengendali awal: ${region.kingdom} (asumsi skenario, bukan status dinamis) · ${details} · Tetangga darat: ${names(region.neighborsLand)} · Jalur laut playtest (belum aktif): ${names(region.neighborsSea)}.`;
+   info.textContent=text;directoryControls.info.textContent=text;directoryControls.select.value=`${region.type}:${region.canonicalId}`;
+   if(focus){const w=800,h=w*1080/1920;box={x:region.center[0]-w/2,y:region.center[1]-h/2,w,h};apply();}
+  }
   let box={x:0,y:0,w:1920,h:1080},gesture=null,moved=false,multi=false;
   const pointers=new Map();
   const apply=()=>{box.x=Math.max(0,Math.min(1920-box.w,box.x));box.y=Math.max(0,Math.min(1080-box.h,box.y));svg.setAttribute('viewBox',`${box.x} ${box.y} ${box.w} ${box.h}`);};
@@ -316,7 +347,7 @@ async function showMap(){
    pointers.delete(ev.pointerId);
    if(!cancelled&&!pointers.size&&!moved&&!multi){
     const hit=svg.ownerDocument.elementFromPoint(ev.clientX,ev.clientY),id=hit?.closest?.('.region')?.id??hit?.closest?.('[id^="settlement-"]')?.id?.replace('settlement-','region-');
-    const r=byId.get(id);if(r)info.textContent=`${r.id} · ${r.type} · nama dan pemilik belum diverifikasi · tetangga darat: ${r.neighbors.join(', ')||'tidak ada'}`;
+    const r=byId.get(id);if(r)selectRegion(r);
    }
    if(cancelled){moved=true;multi=true;}resetGesture();
   }
@@ -333,10 +364,11 @@ function initScene(){
  try{
   const doc=scene.contentDocument, root=doc?.documentElement;
   if(!root || root.localName!=='svg')throw Error('SVG belum tersedia');
+  document.querySelector('#scene-warning').hidden=true;
   if(root.dataset.appBound==='true')return;
   root.addEventListener('kingdom:select',event=>show(event.detail.feature));
   root.dataset.appBound='true';refreshHud();
  }catch{document.querySelector('#scene-warning').hidden=false;}
 }
 scene.addEventListener('load',initScene);
-if(scene.contentDocument?.readyState==='complete')initScene();
+if(scene.contentDocument?.documentElement?.localName==='svg')initScene();

@@ -28,3 +28,7 @@ Data dasar 25 kota dan 22 desa; fungsi murni kalender, Opinion, peluang/cooldown
 ## Android pengembangan
 
 Workflow `Android development APK (bukan rilis game)` membangun dan memverifikasi tanda tangan APK debug dan release-uji sebagai artefak Actions bila sukses. APK release-uji memakai kunci sementara berbeda setiap build: tidak cocok untuk produksi atau upgrade berkelanjutan. Tampilan hanya pembaca data/peta; tidak ada Save Game atau kampanye. Emulator/perangkat belum diuji: runner uji tidak menyediakan KVM; lihat status pengembangan.
+
+### Peta playtest
+
+Peta memakai `assets/map/wilayah_47.json` yang diunggah dan SVG yang cocok. Nama dan warna wilayah berasal dari pemetaan sementara yang bisa diedit di `assets/map/pemetaan-playtest.json`, **bukan** peta atau batas kanonis. Pilih wilayah dengan sentuhan atau daftar, tampilkan nama, geser, cubit atau gunakan tombol zoom. Dua garis laut hanya kandidat visual; beberapa desa tidak berbatasan langsung dengan kota induknya. Gerak, perdagangan, pembangunan dan turn belum aktif; baca `DECISIONS.md` untuk asumsi dan keterbatasan.
